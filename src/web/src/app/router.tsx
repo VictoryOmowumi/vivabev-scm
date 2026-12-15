@@ -17,6 +17,7 @@ import { RfqPage } from '@/features/sourcing/rfq-page'
 import { SourcingPage } from '@/features/sourcing/sourcing-page'
 import { CataloguePage } from '@/features/catalogue/catalogue-page'
 import { InvoicePage } from '@/features/invoices/invoice-page'
+import { ReportsPage } from '@/features/reports/reports-page'
 import { NewStockRequestPage } from '@/features/stock/new-stock-request-page'
 import { StockCountPage } from '@/features/stock/stock-count-page'
 import { StockRequestPage } from '@/features/stock/stock-request-page'
@@ -52,6 +53,7 @@ export const router = createBrowserRouter([
           { path: 'stock-requests', element: <StockRequestsPage /> },
           { path: 'stock-requests/new', element: <NewStockRequestPage /> },
           { path: 'stock-requests/:id', element: <StockRequestPage /> },
+          { path: 'reports', element: <ReportsPage /> },
           { path: 'warehouse', element: <WarehousePage /> },
           { path: 'warehouse/counts/:id', element: <StockCountPage /> },
           { path: 'warehouse/orders/:id', element: <ReceivePage /> },

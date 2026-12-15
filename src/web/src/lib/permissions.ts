@@ -20,6 +20,7 @@ export const Permission = {
   StockRequest: 'inventory.stock.request',
   StockIssue: 'inventory.stock.issue',
   StockCount: 'inventory.stock.count',
+  ReportsView: 'reports.view',
   CatalogueManage: 'catalogue.manage',
   SuppliersView: 'suppliers.view',
   SuppliersManage: 'suppliers.manage',

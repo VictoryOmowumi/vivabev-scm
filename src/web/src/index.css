@@ -34,6 +34,8 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-series-ordered: var(--series-ordered);
+  --color-series-invoiced: var(--series-invoiced);
 
   /* VivaBev extras */
   --color-brand: var(--brand);
@@ -95,6 +97,9 @@
   --chart-3: #2f7a35;
   --chart-4: #b9c3b5;
   --chart-5: #9a4b12;
+  /* Two-series charts (ordered vs invoiced): green and blue, validated for colour-blind separation on white */
+  --series-ordered: #2f7a35;
+  --series-invoiced: #257de0;
 
   --brand: #2f7a35;
   --brand-foreground: #ffffff;
@@ -148,6 +153,8 @@
   --chart-3: #7cc07a;
   --chart-4: #4a5449;
   --chart-5: #f6bc90;
+  --series-ordered: #5fae5d;
+  --series-invoiced: #338ced;
 
   --brand: #7cc07a;
   --brand-foreground: #0f2a14;

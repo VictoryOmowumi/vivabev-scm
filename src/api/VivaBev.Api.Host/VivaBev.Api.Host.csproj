@@ -22,6 +22,7 @@
     <ProjectReference Include="..\Modules\Suppliers\VivaBev.Suppliers\VivaBev.Suppliers.csproj" />
     <ProjectReference Include="..\Modules\Procurement\VivaBev.Procurement\VivaBev.Procurement.csproj" />
     <ProjectReference Include="..\Modules\Inventory\VivaBev.Inventory\VivaBev.Inventory.csproj" />
+    <ProjectReference Include="..\Modules\Reporting\VivaBev.Reporting\VivaBev.Reporting.csproj" />
     <ProjectReference Include="..\Modules\Finance\VivaBev.Finance\VivaBev.Finance.csproj" />
     <ProjectReference Include="..\Shared\VivaBev.Approvals\VivaBev.Approvals.csproj" />
     <ProjectReference Include="..\Shared\VivaBev.Audit\VivaBev.Audit.csproj" />

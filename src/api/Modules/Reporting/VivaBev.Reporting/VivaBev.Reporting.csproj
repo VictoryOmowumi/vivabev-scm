@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\VivaBev.SharedKernel\VivaBev.SharedKernel.csproj" />
+    <ProjectReference Include="..\..\Catalogue\VivaBev.Catalogue.Contracts\VivaBev.Catalogue.Contracts.csproj" />
+    <ProjectReference Include="..\..\Finance\VivaBev.Finance.Contracts\VivaBev.Finance.Contracts.csproj" />
+    <ProjectReference Include="..\..\Identity\VivaBev.Identity.Contracts\VivaBev.Identity.Contracts.csproj" />
+    <ProjectReference Include="..\..\Inventory\VivaBev.Inventory.Contracts\VivaBev.Inventory.Contracts.csproj" />
+    <ProjectReference Include="..\..\Procurement\VivaBev.Procurement.Contracts\VivaBev.Procurement.Contracts.csproj" />
+    <ProjectReference Include="..\..\Suppliers\VivaBev.Suppliers.Contracts\VivaBev.Suppliers.Contracts.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

@@ -61,6 +61,11 @@ public static class Permissions
         public const string ManageInvoices = "finance.invoices.manage"; // record, approve, reject and pay them
     }
 
+    public static class Reports
+    {
+        public const string View = "reports.view"; // organisation-wide spend, supplier and budget reports
+    }
+
     public static readonly IReadOnlyList<string> All =
     [
         Catalogue.View, Catalogue.Manage,
@@ -72,5 +77,6 @@ public static class Permissions
         Inventory.View, Inventory.Receive, Inventory.RequestStock, Inventory.IssueStock, Inventory.CountStock,
         Finance.ViewBudgets, Finance.ViewDepartmentBudgets, Finance.ManageBudgets,
         Finance.ViewInvoices, Finance.ManageInvoices,
+        Reports.View,
     ];
 }
