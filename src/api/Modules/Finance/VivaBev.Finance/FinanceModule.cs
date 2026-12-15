@@ -19,6 +19,7 @@ public static class FinanceModule
         services.AddScoped<IBudgets>(sp => sp.GetRequiredService<BudgetService>());
         services.AddScoped<InvoiceService>();
         services.AddScoped<IInvoiceQueries, InvoiceQueries>();
+        services.AddScoped<IFinanceFacts, FinanceFacts>();
         return services;
     }
 

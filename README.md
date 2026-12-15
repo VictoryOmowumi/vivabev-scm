@@ -3,16 +3,21 @@
 [![CI](https://github.com/VictoryOmowumi/vivabev-scm/actions/workflows/ci.yml/badge.svg)](https://github.com/VictoryOmowumi/vivabev-scm/actions/workflows/ci.yml)
 
 Enterprise supply chain management platform for VivaBev Beverages Ltd., a fictional beverage manufacturer.
-A portfolio project built as a modular monolith: ASP.NET Core 10, EF Core, SQL Server, and a React frontend (coming).
+A portfolio project built as a modular monolith: ASP.NET Core 10, EF Core, SQL Server, and a React frontend.
 
 ## Modules
 
-| Module | Status |
+| Module | What it covers |
 | --- | --- |
-| Catalogue: items, categories, units of measure | Done |
-| Suppliers: onboarding, approval workflow, category approvals | Done |
-| Identity and Organisation | Next |
-| Procurement, Inventory (receipts), Finance (budgets, three-way match) | Planned for release 1 |
+| Identity and Organisation | Sign-in, roles and permissions, departments, cost centres, sites |
+| Catalogue | Items, categories, units of measure |
+| Suppliers | Onboarding, approval workflow, category approvals, contacts and addresses |
+| Procurement | Requisitions with budget checks and approvals, RFQs, quotation evaluation and award, purchase orders |
+| Inventory | Goods receipts, stock ledger, stock requests and issues, stock counts |
+| Finance | Budgets and commitments, supplier invoices with three-way matching, payment |
+| Reporting | Spend by month, supplier and category; budget use; delivery and cycle times; invoice aging |
+
+Shared building blocks: approvals (multi-step, escalation instead of self-approval), document numbering, auditing.
 
 ## Run it locally
 

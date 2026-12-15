@@ -7,6 +7,7 @@ using VivaBev.Infrastructure.Persistence;
 using VivaBev.Inventory;
 using VivaBev.Numbering;
 using VivaBev.Procurement;
+using VivaBev.Reporting;
 using VivaBev.SharedKernel.Abstractions;
 using VivaBev.Suppliers;
 using Scalar.AspNetCore;
@@ -30,6 +31,7 @@ builder.Services.AddSuppliersModule(builder.Configuration);
 builder.Services.AddProcurementModule(builder.Configuration);
 builder.Services.AddFinanceModule(builder.Configuration);
 builder.Services.AddInventoryModule(builder.Configuration);
+builder.Services.AddReportingModule();
 
 var app = builder.Build();
 
@@ -58,5 +60,6 @@ app.MapProcurementEndpoints();
 app.MapApprovalsEndpoints();
 app.MapFinanceEndpoints();
 app.MapInventoryEndpoints();
+app.MapReportingEndpoints();
 
 app.Run();

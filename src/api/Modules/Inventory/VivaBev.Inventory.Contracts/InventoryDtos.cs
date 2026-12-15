@@ -46,3 +46,11 @@ public sealed record StockBalanceDto(
 /// <summary>One line in an item's stock ledger. DocumentType is GoodsReceipt, StockRequest or StockCount.</summary>
 public sealed record StockMovementDto(DateTime OccurredAt, string DocumentType, Guid DocumentId, string DocumentNumber,
     decimal Quantity, decimal UnitCost);
+
+/// <summary>Read-only facts about deliveries, for reports.</summary>
+public interface IReceiptFacts
+{
+    /// <summary>When the last goods receipt was recorded against each order. Orders with no receipt are left out.</summary>
+    Task<IReadOnlyDictionary<Guid, DateTime>> GetLastReceiptTimesAsync(
+        IReadOnlyCollection<Guid> purchaseOrderIds, CancellationToken ct = default);
+}

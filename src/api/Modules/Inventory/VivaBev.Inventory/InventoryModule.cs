@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using VivaBev.Infrastructure.Persistence;
 using VivaBev.Inventory.Application;
+using VivaBev.Inventory.Contracts;
 using VivaBev.Inventory.Endpoints;
 using VivaBev.Inventory.Infrastructure;
 
@@ -17,6 +18,7 @@ public static class InventoryModule
         services.AddScoped<StockLedger>();
         services.AddScoped<StockRequestService>();
         services.AddScoped<StockCountService>();
+        services.AddScoped<IReceiptFacts, ReceiptFacts>();
         return services;
     }
 

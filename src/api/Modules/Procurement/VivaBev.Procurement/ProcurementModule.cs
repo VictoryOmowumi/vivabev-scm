@@ -20,6 +20,7 @@ public static class ProcurementModule
         services.AddScoped<PurchaseOrderService>();
         services.AddScoped<IPurchaseOrderReceiving, PurchaseOrderReceiving>();
         services.AddScoped<IRequisitionQueries, RequisitionQueries>();
+        services.AddScoped<IProcurementFacts, ProcurementFacts>();
         services.AddScoped<IApprovalOutcomeHandler, RequisitionApprovalHandler>();
         services.AddScoped<IApprovalOutcomeHandler, SourcingAwardApprovalHandler>();
         return services;

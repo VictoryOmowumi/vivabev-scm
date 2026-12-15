@@ -26,6 +26,9 @@
     <Project Path="src/api/Modules/Procurement/VivaBev.Procurement.Contracts/VivaBev.Procurement.Contracts.csproj" />
     <Project Path="src/api/Modules/Procurement/VivaBev.Procurement/VivaBev.Procurement.csproj" />
   </Folder>
+  <Folder Name="/src/api/Modules/Reporting/">
+    <Project Path="src/api/Modules/Reporting/VivaBev.Reporting/VivaBev.Reporting.csproj" />
+  </Folder>
   <Folder Name="/src/api/Modules/Suppliers/">
     <Project Path="src/api/Modules/Suppliers/VivaBev.Suppliers.Contracts/VivaBev.Suppliers.Contracts.csproj" />
     <Project Path="src/api/Modules/Suppliers/VivaBev.Suppliers/VivaBev.Suppliers.csproj" />
@@ -45,6 +48,7 @@
     <Project Path="tests/VivaBev.Identity.Tests/VivaBev.Identity.Tests.csproj" />
     <Project Path="tests/VivaBev.Inventory.Tests/VivaBev.Inventory.Tests.csproj" />
     <Project Path="tests/VivaBev.Procurement.Tests/VivaBev.Procurement.Tests.csproj" />
+    <Project Path="tests/VivaBev.Reporting.Tests/VivaBev.Reporting.Tests.csproj" />
     <Project Path="tests/VivaBev.Suppliers.Tests/VivaBev.Suppliers.Tests.csproj" />
   </Folder>
 </Solution>
