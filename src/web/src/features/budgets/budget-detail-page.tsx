@@ -8,6 +8,7 @@ import { formatDateTime, formatNaira } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { BudgetBar } from './budget-bar'
 import { freeOf, healthOf, useBudget } from './budgets-api'
+import { HistoryPanel } from '@/features/audit/history-panel'
 
 const statusStyle = {
   Open: 'bg-pending text-pending-foreground',
@@ -112,6 +113,8 @@ export function BudgetDetailPage() {
           </div>
         )}
       </Panel>
+
+      <HistoryPanel path={`/api/finance/budgets/${b.id}/history`} entityType="Budget" />
     </div>
   )
 }

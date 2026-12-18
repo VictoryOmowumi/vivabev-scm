@@ -13,6 +13,7 @@ import { useCategories } from '@/features/catalogue/catalogue-api'
 import { OrderStatusBadge } from '@/features/purchase-orders/order-status-badge'
 import { usePurchaseOrders } from '@/features/purchase-orders/purchase-orders-api'
 import { problemMessage } from '@/lib/api-client'
+import { HistoryPanel } from '@/features/audit/history-panel'
 import { fieldClass } from '@/lib/field-class'
 import { formatDate, formatNaira } from '@/lib/format'
 import { can, Permission } from '@/lib/permissions'
@@ -117,6 +118,8 @@ function Supplier({ s }: { s: SupplierDetail }) {
           )}
         </aside>
       </section>
+
+      <HistoryPanel path={`/api/suppliers/${s.id}/history`} entityType="Supplier" />
     </div>
   )
 }

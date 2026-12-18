@@ -37,11 +37,13 @@ Cancelling or closing an issued order short records the reason and fixes the bud
 
 **When to revisit:** with notifications. Email the supplier's primary contact a cancellation notice quoting the order number and reason.
 
-## Supplier changes aren't audited field by field (Suppliers)
+## Audit history is kept forever and isn't tamper-proof (Audit)
 
-Contacts, addresses and payment terms can be edited by anyone with the manage permission. Each row records who last changed it (`ModifiedBy`), but not the old values.
+Suppliers, requisitions, purchase orders, budgets and invoices keep field-by-field history in `audit.audit_entries`, written in the same transaction as the change. Nothing ever deletes it, and anyone with write access to the database could edit it.
 
-**When to revisit:** before bank details are added to suppliers, where a changed account number is a classic fraud route. Keep a change log of old and new values, and require a second person to approve bank detail changes.
+**Why it's fine today:** volumes are small and the database is ours alone.
+
+**When to revisit:** with real data or an external audit. Add a retention rule (archive after seven years, say), deny UPDATE and DELETE on the table to the application's login, and consider SQL Server ledger tables. Before bank details are added to suppliers, also require a second person to approve a change to them; the history alone shows a fraud only after the fact.
 
 ## Copilot's question limit lives in memory (Copilot)
 

@@ -16,8 +16,11 @@ public static class PersistenceRegistration
         return services;
     }
 
+    /// <param name="audited">
+    /// False only for a context that records history itself (the audit log): it must not stamp or audit its own rows.
+    /// </param>
     public static IServiceCollection AddModuleDbContext<TContext>(
-        this IServiceCollection services, IConfiguration configuration, string schema)
+        this IServiceCollection services, IConfiguration configuration, string schema, bool audited = true)
         where TContext : DbContext
     {
         var connectionString = configuration.GetConnectionString("VivaBev")
@@ -30,7 +33,8 @@ public static class PersistenceRegistration
         {
             options.UseSqlServer(serviceProvider.GetRequiredService<SqlConnection>(), sql =>
                 sql.MigrationsHistoryTable("__EFMigrationsHistory", schema));
-            options.AddInterceptors(serviceProvider.GetRequiredService<AuditingInterceptor>());
+            if (audited)
+                options.AddInterceptors(serviceProvider.GetRequiredService<AuditingInterceptor>());
         });
 
         return services;

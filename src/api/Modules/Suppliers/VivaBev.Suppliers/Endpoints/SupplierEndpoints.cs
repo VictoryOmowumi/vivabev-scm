@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
+using VivaBev.Audit;
 using VivaBev.Catalogue.Contracts;
 using VivaBev.Suppliers.Application;
 using VivaBev.Suppliers.Contracts;
@@ -39,6 +40,12 @@ internal static class SupplierEndpoints
             return rows.Select(r => new SupplierSummaryDto(
                 r.Id, r.Code, r.LegalName, r.Status.ToString(), r.CountryCode, r.Approved));
         });
+
+        // Who changed what, newest first
+        group.MapGet("/{id:guid}/history", async (Guid id, SuppliersDbContext db, IAuditTrail audit, CancellationToken ct) =>
+            await db.Suppliers.AnyAsync(s => s.Id == id, ct)
+                ? Results.Ok(await audit.GetHistoryAsync<Supplier>(id, ct))
+                : Results.NotFound());
 
         group.MapGet("/{id:guid}", async (Guid id, SuppliersDbContext db, ICatalogueQueries catalogue,
             CancellationToken ct) =>

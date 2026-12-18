@@ -30,7 +30,7 @@ public static class AggregateVersions
             TouchRootsOf(entry, entries, seen, depth: 0);
     }
 
-    private static void TouchRootsOf(EntityEntry entry, List<EntityEntry> entries, HashSet<object> seen, int depth)
+    private static void TouchRootsOf(EntityEntry entry, IReadOnlyList<EntityEntry> entries, HashSet<object> seen, int depth)
     {
         if (depth > 8)
             return;
@@ -56,7 +56,31 @@ public static class AggregateVersions
         }
     }
 
-    private static EntityEntry? FindParent(EntityEntry child, IForeignKey fk, List<EntityEntry> entries)
+    /// <summary>
+    /// The aggregate root <paramref name="entry"/> belongs to, if it's tracked: itself for a root, otherwise the root
+    /// reached through the parents that own it. Null for an entity that isn't part of a tracked aggregate.
+    /// </summary>
+    public static EntityEntry? RootOf(EntityEntry entry, IReadOnlyList<EntityEntry> entries)
+    {
+        var current = entry;
+        for (var depth = 0; depth <= 8; depth++)
+        {
+            if (current.Entity is AggregateRoot)
+                return current;
+
+            var parent = current.Metadata.GetForeignKeys()
+                .Where(f => f.PrincipalToDependent is not null || f.IsOwnership)
+                .Select(f => FindParent(current, f, entries))
+                .FirstOrDefault(p => p is not null);
+            if (parent is null)
+                return null;
+            current = parent;
+        }
+
+        return null;
+    }
+
+    private static EntityEntry? FindParent(EntityEntry child, IForeignKey fk, IReadOnlyList<EntityEntry> entries)
     {
         var useOriginal = child.State == EntityState.Deleted;
         var values = fk.Properties

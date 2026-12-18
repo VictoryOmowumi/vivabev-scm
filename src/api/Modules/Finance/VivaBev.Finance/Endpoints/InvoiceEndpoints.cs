@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
+using VivaBev.Audit;
 using VivaBev.Finance.Application;
 using VivaBev.Finance.Contracts;
 using VivaBev.Finance.Domain.Invoices;
@@ -38,6 +39,12 @@ internal static class InvoiceEndpoints
                 i.SupplierInvoiceNumber, i.PurchaseOrderId, i.PurchaseOrderNumber, i.InvoiceDate, i.DueDate, i.Total,
                 i.Lines.Count(l => l.Exception is not null), i.RecordedAt)).ToList();
         });
+
+        // Who changed what, newest first
+        group.MapGet("/{id:guid}/history", async (Guid id, FinanceDbContext db, IAuditTrail audit, CancellationToken ct) =>
+            await db.SupplierInvoices.AnyAsync(i => i.Id == id, ct)
+                ? Results.Ok(await audit.GetHistoryAsync<SupplierInvoice>(id, ct))
+                : Results.NotFound());
 
         group.MapGet("/{id:guid}", async (Guid id, FinanceDbContext db, ISupplierQueries suppliers, IUserDirectory users,
             CancellationToken ct) =>

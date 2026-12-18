@@ -18,7 +18,7 @@ A portfolio project built as a modular monolith: ASP.NET Core 10, EF Core, SQL S
 | Reporting | Spend by month, supplier and category; budget use; delivery and cycle times; invoice aging |
 | Copilot | An assistant that answers from live data through read-only tools, as the signed-in user, and drafts comments and notes |
 
-Shared building blocks: approvals (multi-step, escalation instead of self-approval), document numbering, auditing.
+Shared building blocks: approvals (multi-step, escalation instead of self-approval), document numbering, and an audit trail: field-by-field history of suppliers, requisitions, purchase orders, budgets and invoices, saved in the same transaction as the change.
 
 ## Run it locally
 
