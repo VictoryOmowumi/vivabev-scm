@@ -1,10 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api-client'
+import type { ApprovalStatus } from '@/features/requisitions/requisitions-api'
 import { warehouseKeys } from '@/features/warehouse/warehouse-api'
 
-export type StockRequestStatus = 'Open' | 'PartiallyIssued' | 'Issued' | 'Closed' | 'Rejected' | 'Cancelled'
+export type StockRequestStatus = 'AwaitingApproval' | 'Open' | 'PartiallyIssued' | 'Issued' | 'Closed' | 'Rejected' | 'Cancelled'
 
 export const stockRequestStatusLabels: Record<StockRequestStatus, string> = {
+  AwaitingApproval: 'In approval',
   Open: 'Waiting',
   PartiallyIssued: 'Partly issued',
   Issued: 'Issued',
@@ -37,6 +39,8 @@ export type StockRequestSummary = {
   purpose: string
   lineCount: number
   linesOutstanding: number
+  /** At average cost when it was raised: what approvers decide on. */
+  estimatedValue: number
 }
 
 export type StockRequestLine = {
@@ -66,6 +70,9 @@ export type StockRequestDetail = Omit<StockRequestSummary, 'siteCode' | 'lineCou
   decisionReason: string | null
   lines: StockRequestLine[]
   issues: StockIssue[]
+  approvedAt: string | null
+  /** What has been issued so far, at cost: charged to the cost centre's budget. */
+  issuedValue: number
 }
 
 export type StockCountStatus = 'Open' | 'Posted' | 'Cancelled'
@@ -120,6 +127,7 @@ export type StockMovement = { occurredAt: string; documentType: 'GoodsReceipt' |
 export const stockKeys = {
   requests: ['inventory', 'stock-requests'] as const,
   request: (id: string) => ['inventory', 'stock-requests', id] as const,
+  approval: (id: string) => ['inventory', 'stock-requests', id, 'approval'] as const,
   form: ['inventory', 'stock-requests', 'form'] as const,
   available: (siteId: string) => ['inventory', 'available', siteId] as const,
   counts: ['inventory', 'stock-counts'] as const,
@@ -134,6 +142,15 @@ export const useStockRequest = (id: string | undefined) =>
   useQuery({
     queryKey: stockKeys.request(id ?? ''),
     queryFn: ({ signal }) => api<StockRequestDetail>(`/api/inventory/stock-requests/${id}`, { signal }),
+    enabled: !!id,
+  })
+
+/** The approval chain; null when it never needed one (nothing to charge). */
+export const useStockRequestApproval = (id: string | undefined) =>
+  useQuery({
+    queryKey: stockKeys.approval(id ?? ''),
+    queryFn: async ({ signal }) =>
+      (await api<ApprovalStatus | undefined>(`/api/inventory/stock-requests/${id}/approval`, { signal })) ?? null,
     enabled: !!id,
   })
 

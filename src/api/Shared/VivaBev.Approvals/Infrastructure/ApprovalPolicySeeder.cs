@@ -18,6 +18,10 @@ internal static class ApprovalPolicySeeder
             new("SourcingAward", 1, "Procurement manager", 0m, ApproverRule.Role, "ProcurementManager"),
             new("SourcingAward", 2, "Managing Director", 25_000_000m, ApproverRule.Role, "Executive"),
             new("SourcingAward", 3, "Finance controller", 0m, ApproverRule.Role, "FinanceOfficer", overBudgetOnly: true),
+
+            // Stock from the warehouse still spends the department's budget (at average cost)
+            new("StockRequest", 1, "Line manager", 0m, ApproverRule.RequesterManager),
+            new("StockRequest", 2, "Head of department", 2_000_000m, ApproverRule.DepartmentRole, "DepartmentManager"),
         ];
 
         var existing = await db.PolicySteps

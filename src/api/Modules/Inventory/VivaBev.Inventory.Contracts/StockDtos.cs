@@ -28,7 +28,7 @@ public sealed record AvailableStockDto(Guid ItemId, string ItemCode, string Desc
 public sealed record StockRequestSummaryDto(
     Guid Id, string Number, string Status, string SiteCode, string CostCentreCode, string DepartmentCode,
     Guid RequestedById, string RequestedByName, DateTime RequestedAt, DateOnly? NeededBy, string Purpose,
-    int LineCount, int LinesOutstanding);
+    int LineCount, int LinesOutstanding, decimal EstimatedValue);
 
 public sealed record StockRequestLineDto(
     Guid Id, int LineNo, Guid ItemId, string ItemCode, string Description, string UomCode, decimal Requested,
@@ -42,7 +42,8 @@ public sealed record StockRequestDetailDto(
     Guid Id, string Number, string Status, Guid SiteId, string SiteCode, string SiteName, string CostCentreCode,
     string CostCentreName, string DepartmentCode, Guid RequestedById, string RequestedByName, DateTime RequestedAt,
     DateOnly? NeededBy, string Purpose, DateTime? LastIssuedAt, string? DecidedByName, DateTime? DecidedAt,
-    string? DecisionReason, IReadOnlyList<StockRequestLineDto> Lines, IReadOnlyList<StockIssueDto> Issues);
+    string? DecisionReason, IReadOnlyList<StockRequestLineDto> Lines, IReadOnlyList<StockIssueDto> Issues,
+    decimal EstimatedValue, DateTime? ApprovedAt, decimal IssuedValue);
 
 // ---- stock counts ----
 

@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
+using VivaBev.Approvals.Contracts;
+using VivaBev.Audit;
 using VivaBev.Identity.Contracts;
 using VivaBev.Inventory.Application;
 using VivaBev.Inventory.Contracts;
@@ -16,7 +18,7 @@ namespace VivaBev.Inventory.Endpoints;
 
 /// <summary>
 /// Stock requests. Anyone who may request stock sees their own; department managers see their department's;
-/// the warehouse (issue permission) sees all of them.
+/// the warehouse (issue permission) sees all of them; approvers see the ones they're asked to approve.
 /// </summary>
 internal static class StockRequestEndpoints
 {
@@ -87,19 +89,20 @@ internal static class StockRequestEndpoints
                 costCentres.GetValueOrDefault(r.CostCentreId)?.Code ?? "?",
                 costCentres.GetValueOrDefault(r.CostCentreId)?.DepartmentCode ?? "?",
                 r.RequestedBy, requesters.GetValueOrDefault(r.RequestedBy)?.DisplayName ?? "(unknown user)",
-                r.RequestedAt, r.NeededBy, r.Purpose, r.Lines.Count, r.Lines.Count(l => l.Outstanding > 0))).ToList();
+                r.RequestedAt, r.NeededBy, r.Purpose, r.Lines.Count, r.Lines.Count(l => l.Outstanding > 0),
+                r.EstimatedValue)).ToList();
         });
 
         group.MapGet("/{id:guid}", async (Guid id, ClaimsPrincipal principal, ICurrentUser currentUser,
             InventoryDbContext db, StockLedger ledger, IUserDirectory users, IOrganisationQueries organisation,
-            CancellationToken ct) =>
+            IApprovals approvals, CancellationToken ct) =>
         {
             var r = await db.StockRequests.AsNoTracking().Include(x => x.Lines).SingleOrDefaultAsync(x => x.Id == id, ct);
             if (r is null)
                 return Results.NotFound();
 
             var costCentre = await organisation.GetCostCentreAsync(r.CostCentreId, ct);
-            if (!await CanViewAsync(r, costCentre, principal, currentUser, users, ct))
+            if (!await CanViewAsync(r, costCentre, principal, currentUser, users, approvals, ct))
                 return Results.NotFound();
 
             var site = await organisation.GetSiteAsync(r.SiteId, ct);
@@ -127,7 +130,39 @@ internal static class StockRequestEndpoints
                         l.QuantityRequested, l.QuantityIssued, l.Outstanding, balances.GetValueOrDefault(l.ItemId)?.OnHand ?? 0))
                     .ToList(),
                 movements.Select(m => new StockIssueDto(m.OccurredAt, NameOf(m.CreatedBy), m.ItemCode, m.Description,
-                    m.UomCode, -m.Quantity, decimal.Round(-m.Quantity * m.UnitCost, 2))).ToList()));
+                    m.UomCode, -m.Quantity, decimal.Round(-m.Quantity * m.UnitCost, 2))).ToList(),
+                r.EstimatedValue, r.ApprovedAt, decimal.Round(movements.Sum(m => -m.Quantity * m.UnitCost), 2)));
+        });
+
+        // The approval chain (204 if it never needed one), for anyone who may see the request
+        group.MapGet("/{id:guid}/approval", async (Guid id, ClaimsPrincipal principal, ICurrentUser currentUser,
+            InventoryDbContext db, IUserDirectory users, IOrganisationQueries organisation, IApprovals approvals,
+            CancellationToken ct) =>
+        {
+            var r = await db.StockRequests.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id, ct);
+            if (r is null)
+                return Results.NotFound();
+            var costCentre = await organisation.GetCostCentreAsync(r.CostCentreId, ct);
+            if (!await CanViewAsync(r, costCentre, principal, currentUser, users, approvals, ct))
+                return Results.NotFound();
+
+            var approval = await approvals.GetLatestAsync(StockRequest.ApprovalDocumentType, r.Id, ct);
+            return approval is null ? Results.NoContent() : Results.Ok(approval);
+        });
+
+        // Who changed what, newest first
+        group.MapGet("/{id:guid}/history", async (Guid id, ClaimsPrincipal principal, ICurrentUser currentUser,
+            InventoryDbContext db, IUserDirectory users, IOrganisationQueries organisation, IApprovals approvals,
+            IAuditTrail audit, CancellationToken ct) =>
+        {
+            var r = await db.StockRequests.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id, ct);
+            if (r is null)
+                return Results.NotFound();
+            var costCentre = await organisation.GetCostCentreAsync(r.CostCentreId, ct);
+            if (!await CanViewAsync(r, costCentre, principal, currentUser, users, approvals, ct))
+                return Results.NotFound();
+
+            return Results.Ok(await audit.GetHistoryAsync<StockRequest>(id, ct));
         });
 
         group.MapPost("/", async (CreateStockRequestRequest request, StockRequestService service, CancellationToken ct) =>
@@ -164,18 +199,19 @@ internal static class StockRequestEndpoints
         }).RequireAuthorization(Permissions.Inventory.IssueStock);
     }
 
-    /// <summary>Quantities that open requests at the site are still waiting for, by item.</summary>
+    /// <summary>Quantities that live requests at the site (in approval or open) are still waiting for, by item.</summary>
     internal static async Task<Dictionary<Guid, decimal>> ReservedAsync(InventoryDbContext db, Guid siteId, CancellationToken ct)
     {
         var open = await db.StockRequests.AsNoTracking().Include(r => r.Lines)
             .Where(r => r.SiteId == siteId &&
-                        (r.Status == StockRequestStatus.Open || r.Status == StockRequestStatus.PartiallyIssued))
+                        (r.Status == StockRequestStatus.AwaitingApproval || r.Status == StockRequestStatus.Open
+                         || r.Status == StockRequestStatus.PartiallyIssued))
             .ToListAsync(ct);
         return open.SelectMany(r => r.Lines).GroupBy(l => l.ItemId).ToDictionary(g => g.Key, g => g.Sum(l => l.Outstanding));
     }
 
     private static async Task<bool> CanViewAsync(StockRequest r, CostCentreDto? costCentre, ClaimsPrincipal principal,
-        ICurrentUser currentUser, IUserDirectory users, CancellationToken ct)
+        ICurrentUser currentUser, IUserDirectory users, IApprovals approvals, CancellationToken ct)
     {
         if (currentUser.UserId is not { } me)
             return false;
@@ -185,8 +221,12 @@ internal static class StockRequestEndpoints
         var permissions = principal.GetPermissions();
         if (permissions.Contains(Permissions.Inventory.IssueStock))
             return true;
-        return permissions.Contains(Permissions.Requisitions.ViewDepartment) && costCentre is not null &&
-               costCentre.DepartmentId == (await users.GetUserAsync(me, ct))?.DepartmentId;
+        if (permissions.Contains(Permissions.Requisitions.ViewDepartment) && costCentre is not null &&
+            costCentre.DepartmentId == (await users.GetUserAsync(me, ct))?.DepartmentId)
+            return true;
+
+        // Anyone in its approval chain, wherever they sit
+        return await approvals.IsApproverAsync(StockRequest.ApprovalDocumentType, r.Id, me, ct);
     }
 
     private static async Task<Dictionary<Guid, SiteDto>> SitesAsync(IOrganisationQueries organisation,

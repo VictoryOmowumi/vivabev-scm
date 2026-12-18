@@ -14,6 +14,7 @@ internal sealed class StockRequestConfiguration : IEntityTypeConfiguration<Stock
         builder.HasIndex(r => r.Number).IsUnique();
         builder.Property(r => r.Purpose).HasMaxLength(500);
         builder.Property(r => r.DecisionReason).HasMaxLength(500);
+        builder.Property(r => r.EstimatedValue).HasPrecision(19, 2);
         builder.HasIndex(r => new { r.SiteId, r.Status });
         builder.HasIndex(r => r.RequestedBy);
 

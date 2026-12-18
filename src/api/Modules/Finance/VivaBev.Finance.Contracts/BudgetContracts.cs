@@ -23,7 +23,20 @@ public interface IBudgets
     /// what won't arrive). Releases it if nothing is left; does nothing if there's no open commitment.
     /// </summary>
     Task ReduceAsync(BudgetCommitmentRequest request, CancellationToken ct = default);
+
+    /// <summary>
+    /// Records spend against a cost centre's budget, moving it out of the document's open commitment as far as that
+    /// goes (stock issued against an approved stock request, say). Spend beyond the commitment is still recorded.
+    /// Call inside the caller's transaction.
+    /// </summary>
+    Task ConsumeAsync(BudgetConsumptionRequest request, CancellationToken ct = default);
 }
+
+/// <param name="CommitmentType">The document type whose open commitment the spend comes out of.</param>
+/// <param name="ConsumerType">What the spend line is recorded as, e.g. "StockIssue".</param>
+public sealed record BudgetConsumptionRequest(
+    Guid CostCentreId, int FiscalYear, string CommitmentType, Guid CommitmentDocumentId,
+    string ConsumerType, Guid ConsumerDocumentId, string ConsumerNumber, decimal Amount);
 
 // ---- API shapes ----
 
