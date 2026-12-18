@@ -2,13 +2,13 @@
 
 Known limits we have accepted for now. Each one says why it is fine today and what would make us change it.
 
-## Concurrent budget checks (Finance)
+## Budget checks are advisory (Finance)
 
-If two requisitions on the same cost centre are submitted at the same moment, both budget checks can read the same Available figure. Both may then pass as "within budget" even though together they go over.
+The over-budget flag shown when a requisition is submitted is read without a lock, so two requisitions on the same cost centre submitted at the same moment can both show "within budget" even though together they go over. Commitments themselves are safe: any change to a budget's commitments moves the budget's RowVersion, so two approvals committing against the same budget at the same instant can't both save. The second person is told it changed under them and tries again.
 
-**Why it's fine today:** budgets are soft. Nothing is blocked, the commitments still land on approval, and Finance sees the overspend as a negative Available.
+**Why it's fine today:** budgets are soft. Nothing is blocked by the flag, the commitments land on approval, and Finance sees any overspend as a negative Available.
 
-**When to revisit:** if we ever add hard budgets that block a submit. The check and the commit would then need to run under a lock on the budget row (for example `UPDLOCK` / `SERIALIZABLE` on the budget, or an optimistic retry on its RowVersion).
+**When to revisit:** if we add hard budgets that block a submit. Run the check and the commit together, against the budget's RowVersion, at the moment of commitment.
 
 ## Requisition list loads up to 200 rows (Procurement)
 
@@ -18,22 +18,6 @@ The list returns the newest 200 requisitions for the chosen scope; the browser f
 
 **When to revisit:** when the "All" tab gets slow or someone can't find an older requisition. Move status,
 search and paging to the API (`?status=&q=&page=`) and keep the URL parameters the page already uses.
-
-## Adding a quotation or invitation doesn't bump the RFQ's RowVersion (Procurement)
-
-EF only bumps a row's RowVersion when that row changes. Recording a quotation inserts child rows and may leave the `sourcing_events` row untouched. Two buyers recording quotes for the same supplier at the same moment could therefore both pass the "one live quotation per supplier" check.
-
-**Why it's fine today:** one buyer runs each RFQ, and the invitation row's status does change (Invited → Responded), which catches most races.
-
-**When to revisit:** if several buyers share RFQs. Add a filtered unique index on `quotations (sourcing_event_id, supplier_id) WHERE status = 'Received'`, or touch a `LastChangedAt` column on the event in every command so its RowVersion always moves.
-
-## Two issues of the same item at the same moment can overdraw stock (Inventory)
-
-Issuing checks the item's on-hand figure and then adds a negative movement. Two storekeepers issuing the last units at the same moment can both pass the check, leaving stock below zero.
-
-**Why it's fine today:** one storekeeper per site, and a count will show and correct it.
-
-**When to revisit:** with several issuers per site. Keep a balance row per site and item, update it in the same transaction, and add a check constraint (`on_hand >= 0`) or take an `UPDLOCK` on it.
 
 ## Stock requests have no approval step (Inventory)
 

@@ -25,6 +25,8 @@ public sealed class AuditingInterceptor(ICurrentUser currentUser, TimeProvider c
     {
         if (context is null) return;
 
+        AggregateVersions.Touch(context);
+
         var now = clock.GetUtcNow().UtcDateTime;
         var userId = currentUser.UserId;
 

@@ -17,6 +17,7 @@ internal sealed class ApiExceptionHandler(IProblemDetailsService problemDetails)
             NotFoundException => (StatusCodes.Status404NotFound, "Not found"),
             ForbiddenException => (StatusCodes.Status403Forbidden, "Not allowed"),
             DbUpdateConcurrencyException => (StatusCodes.Status409Conflict, "Changed by someone else; reload and try again"),
+            ConflictException => (StatusCodes.Status409Conflict, "Busy; try again"),
             _ => (0, string.Empty)
         };
 
@@ -32,7 +33,10 @@ internal sealed class ApiExceptionHandler(IProblemDetailsService problemDetails)
             {
                 Status = status,
                 Title = title,
-                Detail = exception.Message
+                // EF's own concurrency message is about rows and keys; say what happened instead
+                Detail = exception is DbUpdateConcurrencyException
+                    ? "Someone else changed this at the same moment. Reload the page and try again."
+                    : exception.Message
             }
         });
     }
