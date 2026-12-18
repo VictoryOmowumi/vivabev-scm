@@ -64,20 +64,24 @@ internal sealed class StockRequestService(
 
         var issued = stockRequest.Issue(request.Lines.ToDictionary(l => l.LineId, l => l.Quantity), Now());
 
-        // Stock can't go below zero: check each item against what's on hand at the site now
-        var balances = await ledger.AtSiteAsync(stockRequest.SiteId, issued.Select(i => i.Line.ItemId).ToList(), ct);
-        foreach (var (line, quantity) in issued)
+        // Stock can't go below zero: hold the items, then check each against what's on hand at the site now
+        var itemIds = issued.Select(i => i.Line.ItemId).ToList();
+        await ledger.RunLockedAsync(stockRequest.SiteId, itemIds, async () =>
         {
-            var onHand = balances.GetValueOrDefault(line.ItemId)?.OnHand ?? 0;
-            if (quantity > onHand)
-                throw new DomainException($"Only {onHand:0.####} {line.UomCode} of {line.Description} is in stock.");
+            var balances = await ledger.AtSiteAsync(stockRequest.SiteId, itemIds, ct);
+            foreach (var (line, quantity) in issued)
+            {
+                var onHand = balances.GetValueOrDefault(line.ItemId)?.OnHand ?? 0;
+                if (quantity > onHand)
+                    throw new DomainException($"Only {onHand:0.####} {line.UomCode} of {line.Description} is in stock.");
 
-            db.StockMovements.Add(new StockMovement(stockRequest.SiteId, line.ItemId, line.ItemCode, line.Description,
-                line.UomCode, -quantity, balances[line.ItemId].AverageCost, StockMovement.IssueDocumentType,
-                stockRequest.Id, stockRequest.Number, stockRequest.LastIssuedAt!.Value));
-        }
+                db.StockMovements.Add(new StockMovement(stockRequest.SiteId, line.ItemId, line.ItemCode, line.Description,
+                    line.UomCode, -quantity, balances[line.ItemId].AverageCost, StockMovement.IssueDocumentType,
+                    stockRequest.Id, stockRequest.Number, stockRequest.LastIssuedAt!.Value));
+            }
 
-        await db.SaveChangesAsync(ct);
+            await db.SaveChangesAsync(ct);
+        }, ct);
     }
 
     public async Task RejectAsync(Guid id, string reason, CancellationToken ct)

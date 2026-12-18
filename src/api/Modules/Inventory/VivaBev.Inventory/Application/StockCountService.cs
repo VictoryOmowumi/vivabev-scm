@@ -48,16 +48,21 @@ internal sealed class StockCountService(
     public async Task PostAsync(Guid id, string? notes, CancellationToken ct)
     {
         var count = await LoadAsync(id, ct);
-        var balances = await ledger.AtSiteAsync(count.SiteId, count.Lines.Select(l => l.ItemId).ToList(), ct);
+        var itemIds = count.Lines.Select(l => l.ItemId).ToList();
         var now = Now();
 
-        var differences = count.Post(balances.ToDictionary(b => b.Key, b => b.Value.OnHand), notes, Me(), now);
-        foreach (var line in differences)
-            db.StockMovements.Add(new StockMovement(count.SiteId, line.ItemId, line.ItemCode, line.Description,
-                line.UomCode, line.Variance, balances.GetValueOrDefault(line.ItemId)?.AverageCost ?? line.UnitCost,
-                StockMovement.CountDocumentType, count.Id, count.Number, now));
+        // Variances are worked out against on-hand at posting, so hold the items until the adjustments are saved
+        await ledger.RunLockedAsync(count.SiteId, itemIds, async () =>
+        {
+            var balances = await ledger.AtSiteAsync(count.SiteId, itemIds, ct);
+            var differences = count.Post(balances.ToDictionary(b => b.Key, b => b.Value.OnHand), notes, Me(), now);
+            foreach (var line in differences)
+                db.StockMovements.Add(new StockMovement(count.SiteId, line.ItemId, line.ItemCode, line.Description,
+                    line.UomCode, line.Variance, balances.GetValueOrDefault(line.ItemId)?.AverageCost ?? line.UnitCost,
+                    StockMovement.CountDocumentType, count.Id, count.Number, now));
 
-        await db.SaveChangesAsync(ct);
+            await db.SaveChangesAsync(ct);
+        }, ct);
     }
 
     public async Task CancelAsync(Guid id, CancellationToken ct)
