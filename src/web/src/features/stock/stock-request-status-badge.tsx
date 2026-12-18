@@ -2,6 +2,7 @@ import { cn } from '@/lib/utils'
 import { stockRequestStatusLabels, type StockRequestStatus } from './stock-api'
 
 const styles: Record<StockRequestStatus, string> = {
+  AwaitingApproval: 'bg-pending text-pending-foreground',
   Open: 'bg-pending text-pending-foreground',
   PartiallyIssued: 'bg-over text-over-foreground',
   Issued: 'bg-success text-success-foreground',

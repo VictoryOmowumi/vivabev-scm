@@ -18,7 +18,7 @@ namespace VivaBev.Inventory.Infrastructure.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("inventory")
-                .HasAnnotation("ProductVersion", "10.0.14")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -286,6 +286,12 @@ namespace VivaBev.Inventory.Infrastructure.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<DateTime?>("ApprovedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("BudgetFiscalYear")
+                        .HasColumnType("int");
+
                     b.Property<Guid>("CostCentreId")
                         .HasColumnType("uniqueidentifier");
 
@@ -304,6 +310,10 @@ namespace VivaBev.Inventory.Infrastructure.Migrations
                     b.Property<string>("DecisionReason")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
+
+                    b.Property<decimal>("EstimatedValue")
+                        .HasPrecision(19, 2)
+                        .HasColumnType("decimal(19,2)");
 
                     b.Property<DateTime?>("LastIssuedAt")
                         .HasColumnType("datetime2");

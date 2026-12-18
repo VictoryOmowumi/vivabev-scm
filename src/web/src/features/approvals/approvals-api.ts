@@ -70,6 +70,7 @@ export function useDecide() {
         queryClient.invalidateQueries({ queryKey: approvalKeys.all }),
         queryClient.invalidateQueries({ queryKey: requisitionKeys.all }),
         queryClient.invalidateQueries({ queryKey: ['sourcing'] }), // an award decision moves an RFQ
+        queryClient.invalidateQueries({ queryKey: ['inventory'] }), // and a stock request decision opens it for issue
       ]),
   })
 }

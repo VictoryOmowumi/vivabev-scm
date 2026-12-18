@@ -13,8 +13,14 @@ import { fieldClass } from '@/lib/field-class'
 import { formatDate, formatDateTime, formatNaira } from '@/lib/format'
 import { can, Permission } from '@/lib/permissions'
 import { cn } from '@/lib/utils'
+import { DecisionPanel } from '@/features/approvals/decision-panel'
+import { HistoryPanel } from '@/features/audit/history-panel'
+import { ApprovalChain } from '@/features/requisitions/approval-chain'
+import { currentStep } from '@/features/requisitions/requisitions-api'
 import { StockRequestStatusBadge } from './stock-request-status-badge'
-import { isOutstanding, useIssueStock, useStockRequest, useStockRequestAction, type StockRequestDetail } from './stock-api'
+import {
+  isOutstanding, useIssueStock, useStockRequest, useStockRequestAction, useStockRequestApproval, type StockRequestDetail,
+} from './stock-api'
 
 export function StockRequestPage() {
   const { id } = useParams()
@@ -53,9 +59,11 @@ function Request({ r }: { r: StockRequestDetail }) {
 
       <Decision r={r} />
 
+      <Approval r={r} />
+
       {issuer ? <IssueForm r={r} /> : <Lines r={r} />}
 
-      {mine && r.status === 'Open' && <CancelButton id={r.id} />}
+      {mine && (r.status === 'AwaitingApproval' || r.status === 'Open') && <CancelButton id={r.id} />}
 
       {r.issues.length > 0 && (
         <Panel className="px-6 py-5">
@@ -69,19 +77,57 @@ function Request({ r }: { r: StockRequestDetail }) {
               </li>
             ))}
           </ul>
+          <p className="mt-2 border-t pt-2.5 text-right text-sm">
+            <span className="text-muted-foreground">Charged to {r.costCentreCode}'s budget: </span>
+            <span className="font-semibold">{formatNaira(r.issuedValue)}</span>
+          </p>
         </Panel>
       )}
+
+      <HistoryPanel path={`/api/inventory/stock-requests/${r.id}/history`} entityType="StockRequest" />
     </div>
+  )
+}
+
+/**
+ * Who approves it, and where it's got to. The approver can decide here too. Requests worth nothing at cost (and
+ * those raised before approvals) have no chain, so nothing shows.
+ */
+function Approval({ r }: { r: StockRequestDetail }) {
+  const { data: user } = useCurrentUser()
+  const approval = useStockRequestApproval(r.id)
+  if (!approval.data || !user) return null
+
+  const step = currentStep(approval.data)
+  const waitingForMe = step?.approverId === user.id
+
+  return (
+    <section aria-label="Approval"
+      className="flex flex-col gap-4 rounded-[28px] bg-inverse p-6 text-inverse-foreground">
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <h2 className="text-xl font-normal">Approval</h2>
+        <span className="text-sm text-inverse-muted">
+          {formatNaira(r.estimatedValue)} at average cost, charged to {r.costCentreCode} once issued
+        </span>
+      </div>
+      <ApprovalChain approval={approval.data} meId={user.id} />
+      {waitingForMe && (
+        <DecisionPanel onInverse requestId={approval.data.requestId} documentNumber={r.number}
+          requesterName={r.requestedByName} />
+      )}
+    </section>
   )
 }
 
 function Decision({ r }: { r: StockRequestDetail }) {
   if (!r.decisionReason && r.status !== 'Cancelled') return null
   const verb = r.status === 'Rejected' ? 'Rejected' : r.status === 'Closed' ? 'Closed short' : 'Cancelled'
+  // Turned down in approval: the approver is on the chain below, not on the request
+  const who = r.decidedByName ? ` by ${r.decidedByName}` : r.status === 'Rejected' ? ' in approval' : ''
   return (
     <Panel className="px-6 py-4 text-sm">
       <span className="font-semibold">{verb}</span>
-      <span className="text-muted-foreground"> by {r.decidedByName}{r.decidedAt && `, ${formatDateTime(r.decidedAt)}`}</span>
+      <span className="text-muted-foreground">{who}{r.decidedAt && `, ${formatDateTime(r.decidedAt)}`}</span>
       {r.decisionReason && <>: “{r.decisionReason}”</>}
     </Panel>
   )

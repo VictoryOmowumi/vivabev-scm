@@ -6,6 +6,7 @@ import { EmptyState } from '@/components/states/empty-state'
 import { ErrorState } from '@/components/states/error-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useRequisition } from '@/features/requisitions/requisitions-api'
+import { useStockRequest } from '@/features/stock/stock-api'
 import { AwardSummary } from '@/features/sourcing/award-summary'
 import { formatDateTime, formatNaira } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -119,10 +120,18 @@ export function ApprovalsPage() {
   )
 }
 
-/** The right-hand card: the requisition or award behind the selected item, plus approve and reject. */
+/** Where each kind of document lives, and what the link to it says. */
+const documentLinks: Record<string, { path: string; label: string }> = {
+  SourcingAward: { path: '/sourcing', label: 'Open the RFQ and its evaluation' },
+  StockRequest: { path: '/stock-requests', label: 'Open the full stock request' },
+  Requisition: { path: '/requisitions', label: 'Open the full requisition' },
+}
+
+/** The right-hand card: the document behind the selected item, plus approve and reject. */
 function Preview({ item }: { item: ApprovalTask | DecidedTask }) {
   const waiting = 'stepName' in item
   const isAward = item.documentType === 'SourcingAward'
+  const link = documentLinks[item.documentType] ?? documentLinks.Requisition!
 
   return (
     <Panel aria-label="Selected request" className="flex min-w-0 flex-[1_1_460px] flex-col gap-4 p-6">
@@ -133,7 +142,9 @@ function Preview({ item }: { item: ApprovalTask | DecidedTask }) {
         <h2 className="mt-1.5 text-[28px] leading-tight font-light">{item.title}</h2>
       </div>
 
-      {isAward ? <AwardSummary rfqId={item.documentId} /> : <RequisitionSummary id={item.documentId} />}
+      {isAward ? <AwardSummary rfqId={item.documentId} />
+        : item.documentType === 'StockRequest' ? <StockRequestSummary id={item.documentId} />
+        : <RequisitionSummary id={item.documentId} />}
 
       {waiting ? (
         <>
@@ -149,11 +160,36 @@ function Preview({ item }: { item: ApprovalTask | DecidedTask }) {
         item.myComment && <p className="text-sm"><span className="text-muted-foreground">Your comment:</span> “{item.myComment}”</p>
       )}
 
-      <Link to={isAward ? `/sourcing/${item.documentId}` : `/requisitions/${item.documentId}`}
-        className="text-center text-sm font-semibold hover:text-brand">
-        {isAward ? 'Open the RFQ and its evaluation' : 'Open the full requisition'}
+      <Link to={`${link.path}/${item.documentId}`} className="text-center text-sm font-semibold hover:text-brand">
+        {link.label}
       </Link>
     </Panel>
+  )
+}
+
+/** Stock already in the warehouse: approving it lets the warehouse issue it and charges the cost centre at cost. */
+function StockRequestSummary({ id }: { id: string }) {
+  const request = useStockRequest(id)
+  if (request.isPending) return <Skeleton className="h-48 rounded-2xl" />
+  if (request.isError) return <p className="text-sm text-destructive">Couldn't load the stock request: {request.error.message}</p>
+
+  const r = request.data
+  return (
+    <>
+      <dl className="grid grid-cols-2 gap-x-5 gap-y-3 text-sm">
+        <div><dt className="text-xs text-muted-foreground">Requester</dt><dd className="font-semibold">{r.requestedByName}</dd></div>
+        <div><dt className="text-xs text-muted-foreground">Value at cost</dt><dd className="font-semibold">{formatNaira(r.estimatedValue)}</dd></div>
+        <div><dt className="text-xs text-muted-foreground">Cost centre</dt><dd className="font-semibold">{r.costCentreCode}</dd></div>
+        <div><dt className="text-xs text-muted-foreground">From</dt><dd className="font-semibold">{r.siteCode} {r.siteName}</dd></div>
+      </dl>
+      <div className="rounded-2xl bg-surface px-4 py-3.5 text-sm leading-relaxed">
+        <div className="mb-1 text-xs font-semibold text-muted-foreground">Items</div>
+        {r.lines.map((l) => `${l.requested} ${l.uomCode} × ${l.description}`).join('; ')}
+      </div>
+      <p className="text-[13px] text-muted-foreground">
+        Already in stock. Approving lets the warehouse issue it; what's issued is charged to {r.costCentreCode}'s budget at cost.
+      </p>
+    </>
   )
 }
 

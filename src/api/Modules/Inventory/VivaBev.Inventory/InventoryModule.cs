@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using VivaBev.Approvals.Contracts;
 using VivaBev.Infrastructure.Persistence;
 using VivaBev.Inventory.Application;
 using VivaBev.Inventory.Contracts;
@@ -17,6 +18,7 @@ public static class InventoryModule
         services.AddScoped<GoodsReceiptService>();
         services.AddScoped<StockLedger>();
         services.AddScoped<StockRequestService>();
+        services.AddScoped<IApprovalOutcomeHandler, StockRequestApprovalHandler>();
         services.AddScoped<StockCountService>();
         services.AddScoped<IReceiptFacts, ReceiptFacts>();
         services.AddScoped<IInventoryLookup, InventoryLookup>();

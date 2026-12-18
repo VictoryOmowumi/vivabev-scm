@@ -54,7 +54,7 @@ function RequestForm({ options }: { options: StockRequestForm }) {
         siteId, costCentreId, purpose: purpose.trim(), neededBy: neededBy || null,
         lines: chosen.map((a) => ({ itemId: a.itemId, quantity: num(quantities[a.itemId]) })),
       })
-      toast(`${created.number} sent to the warehouse`)
+      toast(`${created.number} sent for approval`)
       navigate(`/stock-requests/${created.id}`)
     } catch { /* shown below */ }
   }

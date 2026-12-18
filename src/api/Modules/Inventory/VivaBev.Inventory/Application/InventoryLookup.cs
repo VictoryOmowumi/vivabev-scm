@@ -23,7 +23,8 @@ internal sealed class InventoryLookup(InventoryDbContext db, StockLedger ledger,
             sites[id] = (await organisation.GetSiteAsync(id, ct))?.Code ?? "?";
 
         var open = await db.StockRequests.AsNoTracking().Include(r => r.Lines)
-            .Where(r => r.Status == StockRequestStatus.Open || r.Status == StockRequestStatus.PartiallyIssued)
+            .Where(r => r.Status == StockRequestStatus.AwaitingApproval || r.Status == StockRequestStatus.Open
+                        || r.Status == StockRequestStatus.PartiallyIssued)
             .ToListAsync(ct);
         var reserved = open.SelectMany(r => r.Lines.Select(l => (r.SiteId, l.ItemId, l.Outstanding)))
             .GroupBy(x => (x.SiteId, x.ItemId))

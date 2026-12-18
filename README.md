@@ -13,7 +13,7 @@ A portfolio project built as a modular monolith: ASP.NET Core 10, EF Core, SQL S
 | Catalogue | Items, categories, units of measure |
 | Suppliers | Onboarding, approval workflow, category approvals, contacts and addresses |
 | Procurement | Requisitions with budget checks and approvals, RFQs, quotation evaluation and award, purchase orders |
-| Inventory | Goods receipts, stock ledger, stock requests and issues, stock counts |
+| Inventory | Goods receipts, stock ledger, stock requests (approved, then issued and charged to the cost centre's budget at average cost), stock counts |
 | Finance | Budgets and commitments, supplier invoices with three-way matching, payment |
 | Reporting | Spend by month, supplier and category; budget use; delivery and cycle times; invoice aging |
 | Copilot | An assistant that answers from live data through read-only tools, as the signed-in user, and drafts comments and notes |

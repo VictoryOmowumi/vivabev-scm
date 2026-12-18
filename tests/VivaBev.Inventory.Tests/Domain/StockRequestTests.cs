@@ -12,8 +12,73 @@ public class StockRequestTests
     private static RequestedItem Item(string code, decimal quantity) =>
         new(Guid.NewGuid(), code, $"Item {code}", "EA", quantity);
 
-    private static StockRequest Request(params RequestedItem[] items) =>
-        new("SR-2027-00001", Guid.NewGuid(), Guid.NewGuid(), Requester, "Replacement for the Ikeja sales team", null, Now, items);
+    /// <summary>As raised: waiting for approval.</summary>
+    private static StockRequest Raised(params RequestedItem[] items) =>
+        new("SR-2027-00001", Guid.NewGuid(), Guid.NewGuid(), Requester, "Replacement for the Ikeja sales team", null, Now,
+            items, estimatedValue: 150_000m);
+
+    /// <summary>Raised and approved: ready for the warehouse.</summary>
+    private static StockRequest Request(params RequestedItem[] items)
+    {
+        var request = Raised(items);
+        request.MarkApproved(2027, Now);
+        return request;
+    }
+
+    [Fact]
+    public void A_new_request_waits_for_approval_and_cannot_be_issued_yet()
+    {
+        var request = Raised(Item("A", 3));
+
+        Assert.Equal(StockRequestStatus.AwaitingApproval, request.Status);
+        Assert.Equal(150_000m, request.EstimatedValue);
+        Assert.False(request.IsOutstanding);
+        var ex = Assert.Throws<DomainException>(() =>
+            request.Issue(new Dictionary<Guid, decimal> { [request.Lines.First().Id] = 1 }, Now));
+        Assert.Contains("awaiting approval", ex.Message);
+    }
+
+    [Fact]
+    public void Approval_opens_it_for_the_warehouse_and_fixes_the_budget_year()
+    {
+        var request = Raised(Item("A", 3));
+
+        request.MarkApproved(2027, Now);
+
+        Assert.Equal(StockRequestStatus.Open, request.Status);
+        Assert.Equal(2027, request.BudgetFiscalYear);
+        Assert.Equal(Now, request.ApprovedAt);
+        Assert.Throws<DomainException>(() => request.MarkApproved(2027, Now)); // only once
+    }
+
+    [Fact]
+    public void Rejected_in_approval_keeps_the_reason_and_goes_no_further()
+    {
+        var request = Raised(Item("A", 3));
+
+        request.MarkRejected("Use the spare laptops in the Abuja store first", Now);
+
+        Assert.Equal(StockRequestStatus.Rejected, request.Status);
+        Assert.Equal("Use the spare laptops in the Abuja store first", request.DecisionReason);
+        Assert.Throws<DomainException>(() => request.MarkApproved(2027, Now));
+        Assert.Throws<DomainException>(() => request.MarkRejected("Again", Now));
+    }
+
+    [Fact]
+    public void The_requester_can_withdraw_it_while_it_is_in_approval()
+    {
+        var request = Raised(Item("A", 3));
+
+        request.Cancel(Requester, Now);
+
+        Assert.Equal(StockRequestStatus.Cancelled, request.Status);
+    }
+
+    [Fact]
+    public void A_negative_estimated_value_is_refused() =>
+        Assert.Throws<DomainException>(() =>
+            new StockRequest("SR-2027-00001", Guid.NewGuid(), Guid.NewGuid(), Requester, "Spares", null, Now,
+                [Item("A", 1)], estimatedValue: -1m));
 
     [Fact]
     public void A_request_keeps_only_lines_with_a_quantity()

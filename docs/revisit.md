@@ -19,18 +19,6 @@ The list returns the newest 200 requisitions for the chosen scope; the browser f
 **When to revisit:** when the "All" tab gets slow or someone can't find an older requisition. Move status,
 search and paging to the API (`?status=&q=&page=`) and keep the URL parameters the page already uses.
 
-## Stock requests have no approval step (Inventory)
-
-A request goes straight to the warehouse. The stock was approved when it was bought, and the warehouse can reject.
-
-**When to revisit:** if departments start asking for expensive or controlled items. Route requests over a value limit through the department manager with the existing approvals module.
-
-## Issued stock isn't charged to the requesting cost centre's budget (Inventory, Finance)
-
-The budget is consumed when the purchase is invoiced, against the cost centre that bought it. A request records the cost centre it's for, but nothing moves between budgets when stock is issued.
-
-**When to revisit:** if a central store buys for everyone and departments should carry their own usage. Post the issue value (at average cost) from the store's cost centre to the requester's.
-
 ## Cancelling an order doesn't notify the supplier (Procurement)
 
 Cancelling or closing an issued order short records the reason and fixes the budget, but nobody tells the supplier. The buyer still has to email them.
@@ -61,3 +49,10 @@ Gemini and Groq's free tiers may log or train on what's sent to them. Copilot se
 
 **When to revisit:** before real data goes anywhere near it. Use a paid tier with a no-training agreement, or a model hosted inside the company's own network.
 
+## Approval policies are seeded only in development (Approvals)
+
+The approval chains (requisitions, RFQ awards, stock requests) are created by the development seeder. There's no screen to change them, and a new environment starts with none, so the first submission fails with "No approval policy is configured".
+
+**Why it's fine today:** there's one environment, and it's development.
+
+**When to revisit:** before a second environment. Move the default policy into a migration, and add an admin screen for steps and thresholds.

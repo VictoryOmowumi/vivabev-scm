@@ -36,7 +36,7 @@ public static class AuditCapture
 
     // Properties a part is recognised by, in order of preference
     private static readonly string[] LabelProperties =
-        ["LineNumber", "DocumentNumber", "Number", "FullName", "Name", "Description", "Code"];
+        ["LineNo", "LineNumber", "DocumentNumber", "Number", "FullName", "Name", "Description", "Code"];
 
     private const int MaxValueLength = 1000;
 
@@ -132,7 +132,7 @@ public static class AuditCapture
             var value = Format(entry.State == EntityState.Deleted ? property.OriginalValue : property.CurrentValue);
             if (string.IsNullOrWhiteSpace(value))
                 continue;
-            return name == "LineNumber" ? $"Line {value}" : Truncate(value, 200);
+            return name is "LineNo" or "LineNumber" ? $"Line {value}" : Truncate(value, 200);
         }
 
         return null;

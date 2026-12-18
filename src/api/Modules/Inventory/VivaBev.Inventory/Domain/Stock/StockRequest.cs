@@ -4,27 +4,36 @@ namespace VivaBev.Inventory.Domain.Stock;
 
 public enum StockRequestStatus
 {
-    Open,             // waiting for the warehouse
+    AwaitingApproval, // waiting for the requester's manager (and their head of department for large requests)
+    Open,             // approved, waiting for the warehouse
     PartiallyIssued,  // some issued, the rest still to come
     Issued,           // everything issued
     Closed,           // partly issued, and the warehouse won't issue the rest
-    Rejected,         // the warehouse turned it down before issuing anything
+    Rejected,         // turned down in approval, or by the warehouse before issuing anything
     Cancelled,        // the requester withdrew it before anything was issued
 }
 
 /// <summary>
-/// A request for stock already held at a site, charged to a cost centre. The warehouse issues it, in one go or in
-/// several; each issue takes stock out of the ledger. No approval step: the stock was approved when it was bought.
+/// A request for stock already held at a site, charged to a cost centre. It's approved first (the stock is free to
+/// the department only in the sense that it's already paid for; using it still spends their budget), then the
+/// warehouse issues it, in one go or in several. Each issue takes stock out of the ledger and is charged, at average
+/// cost, to the cost centre's budget.
 /// </summary>
+[Audited]
 public sealed class StockRequest : AggregateRoot
 {
+    /// <summary>How stock requests are known to Approvals and Finance.</summary>
+    public const string ApprovalDocumentType = "StockRequest";
+
     private readonly List<StockRequestLine> _lines = [];
 
     private StockRequest() { }
 
     public StockRequest(string number, Guid siteId, Guid costCentreId, Guid requestedBy, string purpose,
-        DateOnly? neededBy, DateTime now, IReadOnlyCollection<RequestedItem> items)
+        DateOnly? neededBy, DateTime now, IReadOnlyCollection<RequestedItem> items, decimal estimatedValue)
     {
+        if (estimatedValue < 0)
+            throw new DomainException("The estimated value can't be negative.");
         var wanted = items.Where(i => i.Quantity != 0).ToList();
         if (wanted.Count == 0)
             throw new DomainException("Ask for at least one item.");
@@ -42,7 +51,8 @@ public sealed class StockRequest : AggregateRoot
         RequestedAt = now;
         Purpose = Guard.Required(purpose, "What it's for", 500);
         NeededBy = neededBy;
-        Status = StockRequestStatus.Open;
+        EstimatedValue = estimatedValue;
+        Status = StockRequestStatus.AwaitingApproval;
 
         var lineNo = 1;
         foreach (var item in wanted)
@@ -57,6 +67,14 @@ public sealed class StockRequest : AggregateRoot
     public string Purpose { get; private set; } = null!;
     public DateOnly? NeededBy { get; private set; }
     public StockRequestStatus Status { get; private set; }
+
+    /// <summary>The requested quantities at the site's average cost when it was raised; what approvers decide on.</summary>
+    public decimal EstimatedValue { get; private set; }
+
+    /// <summary>The fiscal year its budget commitment and charges belong to; set on approval.</summary>
+    public int? BudgetFiscalYear { get; private set; }
+
+    public DateTime? ApprovedAt { get; private set; }
     public DateTime? LastIssuedAt { get; private set; }
     public Guid? DecidedBy { get; private set; }
     public DateTime? DecidedAt { get; private set; }
@@ -66,12 +84,34 @@ public sealed class StockRequest : AggregateRoot
 
     public bool IsOutstanding => Status is StockRequestStatus.Open or StockRequestStatus.PartiallyIssued;
 
+    /// <summary>Approved: the warehouse can issue it now.</summary>
+    public void MarkApproved(int budgetFiscalYear, DateTime now)
+    {
+        if (Status != StockRequestStatus.AwaitingApproval)
+            throw new DomainException($"{Number} is {Status}, not awaiting approval.");
+        Status = StockRequestStatus.Open;
+        BudgetFiscalYear = budgetFiscalYear;
+        ApprovedAt = now;
+    }
+
+    /// <summary>Turned down in approval. Who decided is on the approval request.</summary>
+    public void MarkRejected(string reason, DateTime now)
+    {
+        if (Status != StockRequestStatus.AwaitingApproval)
+            throw new DomainException($"{Number} is {Status}, not awaiting approval.");
+        DecisionReason = Guard.Required(reason, "Reason", 500);
+        Status = StockRequestStatus.Rejected;
+        DecidedAt = now;
+    }
+
     /// <summary>
     /// Issue quantities against lines. Returns what was actually issued (lines with a positive quantity), so the
     /// caller can take it out of stock.
     /// </summary>
     public IReadOnlyList<(StockRequestLine Line, decimal Quantity)> Issue(IReadOnlyDictionary<Guid, decimal> quantities, DateTime now)
     {
+        if (Status == StockRequestStatus.AwaitingApproval)
+            throw new DomainException($"{Number} is still awaiting approval.");
         if (!IsOutstanding)
             throw new DomainException($"{Number} is {Status}; there's nothing left to issue.");
         if (quantities.Keys.Any(id => _lines.All(l => l.Id != id)))
@@ -111,12 +151,12 @@ public sealed class StockRequest : AggregateRoot
         Decide(StockRequestStatus.Closed, reason, by, now);
     }
 
-    /// <summary>The requester withdraws it. Only before anything is issued.</summary>
+    /// <summary>The requester withdraws it, in approval or after, as long as nothing has been issued.</summary>
     public void Cancel(Guid by, DateTime now)
     {
         if (by != RequestedBy)
             throw new DomainException("Only the person who asked can cancel a request.");
-        if (Status != StockRequestStatus.Open)
+        if (Status is not (StockRequestStatus.AwaitingApproval or StockRequestStatus.Open))
             throw new DomainException($"{Number} is {Status} and can't be cancelled.");
         Status = StockRequestStatus.Cancelled;
         DecidedBy = by;
