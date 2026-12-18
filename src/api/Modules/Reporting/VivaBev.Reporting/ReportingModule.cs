@@ -14,6 +14,7 @@ public static class ReportingModule
     public static IServiceCollection AddReportingModule(this IServiceCollection services)
     {
         services.AddScoped<SpendReportService>();
+        services.AddScoped<ISpendReports>(sp => sp.GetRequiredService<SpendReportService>());
         return services;
     }
 

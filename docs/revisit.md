@@ -59,3 +59,19 @@ Contacts, addresses and payment terms can be edited by anyone with the manage pe
 
 **When to revisit:** before bank details are added to suppliers, where a changed account number is a classic fraud route. Keep a change log of old and new values, and require a second person to approve bank detail changes.
 
+## Copilot's question limit lives in memory (Copilot)
+
+Conversations are stored per person in the `copilot` schema, but the per-person limit (30 questions in ten minutes) lives in the API process, so it resets on restart and isn't shared between instances. Which tools ran and which provider answered are saved with each answer.
+
+**Why it's fine today:** one API instance.
+
+**When to revisit:** with more than one instance. Move the limit to ASP.NET Core's rate limiter backed by a shared store such as Redis, and consider a retention rule for old conversations.
+
+## Free model tiers may keep prompts (Copilot)
+
+Gemini and Groq's free tiers may log or train on what's sent to them. Copilot sends the question and the lookup results, which include names, amounts and suppliers.
+
+**Why it's fine today:** VivaBev's data is fictional.
+
+**When to revisit:** before real data goes anywhere near it. Use a paid tier with a no-training agreement, or a model hosted inside the company's own network.
+

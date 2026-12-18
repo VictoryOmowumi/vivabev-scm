@@ -19,6 +19,7 @@ public static class InventoryModule
         services.AddScoped<StockRequestService>();
         services.AddScoped<StockCountService>();
         services.AddScoped<IReceiptFacts, ReceiptFacts>();
+        services.AddScoped<IInventoryLookup, InventoryLookup>();
         return services;
     }
 

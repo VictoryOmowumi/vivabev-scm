@@ -19,6 +19,9 @@ public interface IApprovals
     /// <summary>The most recent approval request for a document, with its steps; null if it was never submitted.
     /// No access check: the owning module decides who may see its documents.</summary>
     Task<ApprovalStatusDto?> GetLatestAsync(string documentType, Guid documentId, CancellationToken ct = default);
+
+    /// <summary>What's waiting for this user's decision right now, oldest first.</summary>
+    Task<IReadOnlyList<ApprovalTaskDto>> GetInboxAsync(Guid userId, CancellationToken ct = default);
 }
 
 /// <summary>Implemented by the module that owns a document type, to apply the final decision.</summary>

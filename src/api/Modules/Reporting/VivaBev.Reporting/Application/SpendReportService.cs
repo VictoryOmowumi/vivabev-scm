@@ -15,7 +15,7 @@ internal sealed class SpendReportService(
     ISupplierQueries suppliers,
     ICatalogueQueries catalogue,
     IOrganisationQueries organisation,
-    TimeProvider clock)
+    TimeProvider clock) : ISpendReports
 {
     public async Task<SpendReportDto> BuildAsync(int fiscalYear, CancellationToken ct)
     {

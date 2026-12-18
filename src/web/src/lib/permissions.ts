@@ -21,6 +21,7 @@ export const Permission = {
   StockIssue: 'inventory.stock.issue',
   StockCount: 'inventory.stock.count',
   ReportsView: 'reports.view',
+  CopilotUse: 'copilot.use',
   CatalogueManage: 'catalogue.manage',
   SuppliersView: 'suppliers.view',
   SuppliersManage: 'suppliers.manage',

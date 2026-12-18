@@ -109,7 +109,7 @@ export function TeamDashboard({ user }: { user: CurrentUser }) {
         placeholder="Ask Copilot about requisitions, budgets or suppliers"
         suggestions={approver
           ? ['What has waited longest for me?', 'Which requests are over budget?', `Summarise ${user.departmentCode} spend committed this year`]
-          : ['Where is my latest requisition?', 'Who approves my requests?', 'How do I add a free-text line?']}
+          : ['Where is my latest requisition?', 'Who approves my latest requisition?', 'Draft a justification for 3 laptops']}
       />
 
       <section className="flex flex-wrap gap-5">

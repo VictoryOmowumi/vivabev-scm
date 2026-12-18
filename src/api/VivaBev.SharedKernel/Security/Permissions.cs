@@ -66,6 +66,11 @@ public static class Permissions
         public const string View = "reports.view"; // organisation-wide spend, supplier and budget reports
     }
 
+    public static class Copilot
+    {
+        public const string Use = "copilot.use"; // ask Copilot; it only sees what you can see
+    }
+
     public static readonly IReadOnlyList<string> All =
     [
         Catalogue.View, Catalogue.Manage,
@@ -78,5 +83,6 @@ public static class Permissions
         Finance.ViewBudgets, Finance.ViewDepartmentBudgets, Finance.ManageBudgets,
         Finance.ViewInvoices, Finance.ManageInvoices,
         Reports.View,
+        Copilot.Use,
     ];
 }

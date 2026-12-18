@@ -54,3 +54,21 @@ public interface IReceiptFacts
     Task<IReadOnlyDictionary<Guid, DateTime>> GetLastReceiptTimesAsync(
         IReadOnlyCollection<Guid> purchaseOrderIds, CancellationToken ct = default);
 }
+
+/// <summary>
+/// An item's stock at a site for assistants (Copilot). Reserved is what open stock requests are waiting for.
+/// AverageCost is only filled in for people who can see the warehouse (inventory.view).
+/// </summary>
+public sealed record StockBrief(
+    string SiteCode, string ItemCode, string Description, string Uom, decimal OnHand, decimal Reserved, decimal? AverageCost,
+    DateTime LastMovementAt);
+
+public interface IInventoryLookup
+{
+    /// <summary>
+    /// Stock on hand, optionally filtered by item text and site code. Needs inventory.view or
+    /// inventory.stock.request; otherwise empty.
+    /// </summary>
+    Task<IReadOnlyList<StockBrief>> FindStockAsync(VivaBev.SharedKernel.Security.Viewer viewer, string? text, string? siteCode,
+        int limit, CancellationToken ct = default);
+}

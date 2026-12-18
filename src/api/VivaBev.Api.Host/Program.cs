@@ -1,6 +1,7 @@
 using VivaBev.Api.Host;
 using VivaBev.Approvals;
 using VivaBev.Catalogue;
+using VivaBev.Copilot;
 using VivaBev.Finance;
 using VivaBev.Identity;
 using VivaBev.Infrastructure.Persistence;
@@ -32,6 +33,7 @@ builder.Services.AddProcurementModule(builder.Configuration);
 builder.Services.AddFinanceModule(builder.Configuration);
 builder.Services.AddInventoryModule(builder.Configuration);
 builder.Services.AddReportingModule();
+builder.Services.AddCopilotModule(builder.Configuration);
 
 var app = builder.Build();
 
@@ -61,5 +63,6 @@ app.MapApprovalsEndpoints();
 app.MapFinanceEndpoints();
 app.MapInventoryEndpoints();
 app.MapReportingEndpoints();
+app.MapCopilotEndpoints();
 
 app.Run();

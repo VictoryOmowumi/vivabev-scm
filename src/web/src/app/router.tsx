@@ -18,6 +18,7 @@ import { SourcingPage } from '@/features/sourcing/sourcing-page'
 import { CataloguePage } from '@/features/catalogue/catalogue-page'
 import { InvoicePage } from '@/features/invoices/invoice-page'
 import { ReportsPage } from '@/features/reports/reports-page'
+import { CopilotPage } from '@/features/copilot/copilot-page'
 import { NewStockRequestPage } from '@/features/stock/new-stock-request-page'
 import { StockCountPage } from '@/features/stock/stock-count-page'
 import { StockRequestPage } from '@/features/stock/stock-request-page'
@@ -65,7 +66,8 @@ export const router = createBrowserRouter([
           { path: 'sourcing/:id', element: <RfqPage /> },
           { path: 'purchase-orders', element: <PurchaseOrdersPage /> },
           { path: 'purchase-orders/:id', element: <PurchaseOrderPage /> },
-          { path: 'copilot', element: <ComingSoonPage title="Copilot" /> },
+          { path: 'copilot', element: <CopilotPage /> },
+          { path: 'copilot/:conversationId', element: <CopilotPage /> },
           { path: '*', element: <ComingSoonPage title="Page not found" /> },
         ],
       },

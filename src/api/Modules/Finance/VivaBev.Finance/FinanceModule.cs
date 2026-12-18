@@ -20,6 +20,7 @@ public static class FinanceModule
         services.AddScoped<InvoiceService>();
         services.AddScoped<IInvoiceQueries, InvoiceQueries>();
         services.AddScoped<IFinanceFacts, FinanceFacts>();
+        services.AddScoped<IFinanceLookup, FinanceLookup>();
         return services;
     }
 
