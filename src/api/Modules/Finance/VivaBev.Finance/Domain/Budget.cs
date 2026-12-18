@@ -2,6 +2,7 @@ using VivaBev.SharedKernel.Domain;
 
 namespace VivaBev.Finance.Domain;
 
+[Audited]
 public sealed class Budget : AggregateRoot
 {
     private readonly List<BudgetCommitment> _commitments = [];

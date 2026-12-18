@@ -15,6 +15,7 @@ import { CancelRequisition } from './cancel-requisition'
 import { currentStep, useRequisition, useRequisitionApproval } from './requisitions-api'
 import { BudgetBadge, StatusBadge } from './status-badges'
 import { AskCopilot } from '@/features/copilot/ask-copilot'
+import { HistoryPanel } from '@/features/audit/history-panel'
 
 const back = { to: '/requisitions', label: 'Back to requisitions' }
 
@@ -202,6 +203,8 @@ export function RequisitionDetailPage() {
           )}
         </aside>
       </section>
+
+      <HistoryPanel path={`/api/requisitions/${r.id}/history`} entityType="Requisition" />
     </div>
   )
 }

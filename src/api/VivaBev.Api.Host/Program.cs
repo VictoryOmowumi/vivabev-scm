@@ -1,5 +1,6 @@
 using VivaBev.Api.Host;
 using VivaBev.Approvals;
+using VivaBev.Audit;
 using VivaBev.Catalogue;
 using VivaBev.Copilot;
 using VivaBev.Finance;
@@ -23,6 +24,7 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
 builder.Services.AddVivaBevPersistence();
 builder.Services.AddDocumentNumbering(builder.Configuration);
+builder.Services.AddAuditTrail(builder.Configuration);
 builder.Services.AddApprovals(builder.Configuration);
 
 // Modules

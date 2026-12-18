@@ -2,6 +2,7 @@ using VivaBev.SharedKernel.Domain;
 
 namespace VivaBev.Suppliers.Domain;
 
+[Audited]
 public sealed class Supplier : AggregateRoot
 {
     public const int CodeMaxLength = 20;

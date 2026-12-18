@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
+using VivaBev.Audit;
 using VivaBev.Approvals.Contracts;
 using VivaBev.Finance.Contracts;
 using VivaBev.Identity.Contracts;
@@ -69,6 +70,18 @@ internal static class RequisitionEndpoints
                     costCentres.GetValueOrDefault(r.CostCentreId) ?? "?", r.BudgetStatus.ToString(),
                     r.RequiredBy, r.EstimatedTotal, r.CurrencyCode, r.SubmittedAt))
                 .ToList());
+        });
+
+        // Who changed what, newest first. Same visibility as the requisition itself.
+        group.MapGet("/{id:guid}/history", async (Guid id, ClaimsPrincipal principal, ICurrentUser currentUser,
+            ProcurementDbContext db, IUserDirectory users, IApprovals approvals, IAuditTrail audit, CancellationToken ct) =>
+        {
+            var r = await db.Requisitions.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id, ct);
+            if (r is null)
+                return Results.NotFound();
+            if (!await CanViewAsync(r, principal, currentUser, users, approvals, ct))
+                return Results.Forbid();
+            return Results.Ok(await audit.GetHistoryAsync<Requisition>(id, ct));
         });
 
         group.MapGet("/{id:guid}", async (Guid id, ClaimsPrincipal principal, ICurrentUser currentUser,

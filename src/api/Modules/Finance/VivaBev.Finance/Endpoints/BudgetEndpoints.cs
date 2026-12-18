@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
+using VivaBev.Audit;
 using VivaBev.Finance.Application;
 using VivaBev.Finance.Contracts;
 using VivaBev.Finance.Domain;
@@ -44,6 +45,27 @@ internal static class BudgetEndpoints
                 .Select(b => ToSummary(b, visible, inApproval))
                 .OrderBy(b => b.CostCentreCode)
                 .ToList());
+        });
+
+        // Who changed what, newest first. Same visibility as the budget itself.
+        group.MapGet("/{id:guid}/history", async (Guid id, ClaimsPrincipal principal, ICurrentUser currentUser,
+            FinanceDbContext db, IOrganisationQueries organisation, IUserDirectory users, IAuditTrail audit,
+            CancellationToken ct) =>
+        {
+            var visible = await VisibleCostCentresAsync(principal, currentUser, organisation, users, ct);
+            if (visible is null)
+                return Results.Problem(statusCode: StatusCodes.Status403Forbidden,
+                    title: "You don't have access to budgets.");
+
+            var costCentreId = await db.Budgets.AsNoTracking().Where(b => b.Id == id)
+                .Select(b => (Guid?)b.CostCentreId).SingleOrDefaultAsync(ct);
+            if (costCentreId is null)
+                return Results.NotFound();
+            if (!visible.ContainsKey(costCentreId.Value))
+                return Results.Problem(statusCode: StatusCodes.Status403Forbidden,
+                    title: "This budget belongs to another department.");
+
+            return Results.Ok(await audit.GetHistoryAsync<Budget>(id, ct));
         });
 
         group.MapGet("/{id:guid}", async (Guid id, ClaimsPrincipal principal, ICurrentUser currentUser,

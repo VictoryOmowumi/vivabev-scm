@@ -20,6 +20,7 @@ import { useInvoices } from '@/features/invoices/invoices-api'
 import { useReceipts } from '@/features/warehouse/warehouse-api'
 import { OrderStatusBadge } from './order-status-badge'
 import { useCancelOrder, useCloseOrder, useIssueOrder, usePurchaseOrder, useUpdateDelivery, type PurchaseOrderDetail } from './purchase-orders-api'
+import { HistoryPanel } from '@/features/audit/history-panel'
 
 export function PurchaseOrderPage() {
   const { id } = useParams()
@@ -85,6 +86,8 @@ export function PurchaseOrderPage() {
       )}
 
       <OrderDocument po={po} />
+
+      <HistoryPanel path={`/api/purchase-orders/${po.id}/history`} entityType="PurchaseOrder" />
     </div>
   )
 }

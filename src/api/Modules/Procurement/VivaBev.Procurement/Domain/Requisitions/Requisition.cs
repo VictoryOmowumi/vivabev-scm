@@ -2,6 +2,7 @@ using VivaBev.SharedKernel.Domain;
 
 namespace VivaBev.Procurement.Domain.Requisitions;
 
+[Audited]
 public sealed class Requisition : AggregateRoot
 {
     public const string ApprovalDocumentType = "Requisition";

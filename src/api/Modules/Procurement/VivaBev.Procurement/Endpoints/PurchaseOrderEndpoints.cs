@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
+using VivaBev.Audit;
 using VivaBev.Identity.Contracts;
 using VivaBev.Procurement.Application;
 using VivaBev.Procurement.Contracts;
@@ -36,6 +37,12 @@ internal static class PurchaseOrderEndpoints
                 p.SourcingEventId, p.SourcingEventNumber, p.Total, p.ExpectedDelivery, p.IssuedAt, p.Lines.Count,
                 p.Lines.Select(l => l.RequisitionNumber).Distinct().Order().ToList())).ToList();
         });
+
+        // Who changed what, newest first
+        group.MapGet("/{id:guid}/history", async (Guid id, ProcurementDbContext db, IAuditTrail audit, CancellationToken ct) =>
+            await db.PurchaseOrders.AnyAsync(p => p.Id == id, ct)
+                ? Results.Ok(await audit.GetHistoryAsync<PurchaseOrder>(id, ct))
+                : Results.NotFound());
 
         group.MapGet("/{id:guid}", async (Guid id, ProcurementDbContext db, ISupplierQueries suppliers,
             IOrganisationQueries organisation, IUserDirectory users, CancellationToken ct) =>

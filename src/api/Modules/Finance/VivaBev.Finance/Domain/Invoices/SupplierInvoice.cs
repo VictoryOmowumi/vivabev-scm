@@ -16,6 +16,7 @@ public enum InvoiceStatus
 /// order (price) and the goods received (quantity). A clean match is approved for payment straight away; anything
 /// else is held for Finance to approve with a reason, or reject.
 /// </summary>
+[Audited]
 public sealed class SupplierInvoice : AggregateRoot
 {
     /// <summary>How far above the ordered unit price an invoice may be and still match.</summary>

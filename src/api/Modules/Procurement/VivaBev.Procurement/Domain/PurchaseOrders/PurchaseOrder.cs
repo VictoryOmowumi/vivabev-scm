@@ -16,6 +16,7 @@ public enum PurchaseOrderStatus
 /// A purchase order: the awarded quotation's lines, priced as quoted, going to one supplier.
 /// Lines are fixed when it's raised; the buyer can only change delivery details and notes while it's a draft.
 /// </summary>
+[Audited]
 public sealed class PurchaseOrder : AggregateRoot
 {
     private readonly List<PurchaseOrderLine> _lines = [];

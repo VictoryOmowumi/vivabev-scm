@@ -16,6 +16,7 @@ import { can, Permission } from '@/lib/permissions'
 import { cn } from '@/lib/utils'
 import { InvoiceStatusBadge } from './invoice-status-badge'
 import { useInvoice, useInvoiceDecision, usePayInvoice, useRematch, type InvoiceDetail } from './invoices-api'
+import { HistoryPanel } from '@/features/audit/history-panel'
 
 export function InvoicePage() {
   const { id } = useParams()
@@ -110,6 +111,8 @@ function Invoice({ inv }: { inv: InvoiceDetail }) {
           </table>
         </div>
       </Panel>
+
+      <HistoryPanel path={`/api/finance/invoices/${inv.id}/history`} entityType="SupplierInvoice" />
     </div>
   )
 }
