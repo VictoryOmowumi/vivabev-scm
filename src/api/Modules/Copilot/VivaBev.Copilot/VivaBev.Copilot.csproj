@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\VivaBev.Infrastructure\VivaBev.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\VivaBev.SharedKernel\VivaBev.SharedKernel.csproj" />
+    <ProjectReference Include="..\..\..\Shared\VivaBev.Approvals\VivaBev.Approvals.csproj" />
+    <ProjectReference Include="..\..\Finance\VivaBev.Finance.Contracts\VivaBev.Finance.Contracts.csproj" />
+    <ProjectReference Include="..\..\Identity\VivaBev.Identity.Contracts\VivaBev.Identity.Contracts.csproj" />
+    <ProjectReference Include="..\..\Inventory\VivaBev.Inventory.Contracts\VivaBev.Inventory.Contracts.csproj" />
+    <ProjectReference Include="..\..\Procurement\VivaBev.Procurement.Contracts\VivaBev.Procurement.Contracts.csproj" />
+    <ProjectReference Include="..\..\Reporting\VivaBev.Reporting\VivaBev.Reporting.csproj" />
+    <ProjectReference Include="..\..\Suppliers\VivaBev.Suppliers.Contracts\VivaBev.Suppliers.Contracts.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.14" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="VivaBev.Copilot.Tests" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

@@ -14,6 +14,7 @@ import { BudgetCheck } from './budget-check'
 import { CancelRequisition } from './cancel-requisition'
 import { currentStep, useRequisition, useRequisitionApproval } from './requisitions-api'
 import { BudgetBadge, StatusBadge } from './status-badges'
+import { AskCopilot } from '@/features/copilot/ask-copilot'
 
 const back = { to: '/requisitions', label: 'Back to requisitions' }
 
@@ -55,10 +56,10 @@ export function RequisitionDetailPage() {
               {r.budgetStatus === 'OverBudget' && (
                 <BudgetBadge status="OverBudget" label={`Over budget by ${formatNaira(over)}`} />
               )}
-              <Link to="/copilot"
-                className="ml-1 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold hover:text-brand">
+              <AskCopilot question={`Tell me about ${r.number}: where it is and what happens next.`}
+                className="ml-1 inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold hover:text-brand">
                 <HugeiconsIcon icon={SparklesIcon} size={14} strokeWidth={1.5} /> Ask Copilot about this request
-              </Link>
+              </AskCopilot>
             </div>
           </div>
           <div className="text-right">
@@ -190,10 +191,11 @@ export function RequisitionDetailPage() {
 
           {waitingForMe && approval.data && (
             <>
-              <Link to="/copilot" className="flex items-center gap-2.5 rounded-[18px] bg-inverse-row px-3.5 py-3 text-[13px]">
+              <AskCopilot question={`Help me decide on ${r.number}: summarise it, check the budget, and draft an approval comment.`}
+                className="flex w-full cursor-pointer items-center gap-2.5 rounded-[18px] bg-inverse-row px-3.5 py-3 text-left text-[13px]">
                 <HugeiconsIcon icon={SparklesIcon} size={18} strokeWidth={1.5} className="flex-none text-chart-2" />
                 <span><strong>Not sure?</strong> Ask Copilot why it's over budget, or have it draft your comment.</span>
-              </Link>
+              </AskCopilot>
               <DecisionPanel onInverse requestId={approval.data.requestId}
                 documentNumber={r.number} requesterName={r.requesterName} />
             </>

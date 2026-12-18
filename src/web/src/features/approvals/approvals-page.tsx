@@ -11,6 +11,7 @@ import { formatDateTime, formatNaira } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { DecisionPanel } from './decision-panel'
 import { useApprovalInbox, useDecidedApprovals, type ApprovalTask, type DecidedTask } from './approvals-api'
+import { AskCopilot } from '@/features/copilot/ask-copilot'
 
 type Tab = 'waiting' | 'decided'
 
@@ -136,10 +137,11 @@ function Preview({ item }: { item: ApprovalTask | DecidedTask }) {
 
       {waiting ? (
         <>
-          <Link to="/copilot" className="flex items-center gap-2.5 rounded-[18px] border border-dashed border-input px-3.5 py-3 text-[13px]">
+          <AskCopilot question={`Help me decide on ${item.documentNumber}: summarise it, check the budget, and draft a comment.`}
+            className="flex w-full cursor-pointer items-center gap-2.5 rounded-[18px] border text-left border-dashed border-input px-3.5 py-3 text-[13px]">
             <HugeiconsIcon icon={SparklesIcon} size={18} strokeWidth={1.5} className="flex-none text-brand" />
             Ask Copilot about {item.documentNumber}
-          </Link>
+          </AskCopilot>
           <DecisionPanel requestId={item.requestId} documentNumber={item.documentNumber}
             requesterName={item.requestedByName} />
         </>

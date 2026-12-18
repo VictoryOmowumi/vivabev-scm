@@ -99,7 +99,10 @@ export function Strip({ label, segments, total, totalLabel }: {
 export function CopilotBar({ suggestions, placeholder }: { suggestions: string[]; placeholder: string }) {
   const navigate = useNavigate()
   const [question, setQuestion] = useState('')
-  const ask = (event: FormEvent) => { event.preventDefault(); navigate('/copilot') }
+  const ask = (event: FormEvent) => {
+    event.preventDefault()
+    navigate(question.trim() ? `/copilot?q=${encodeURIComponent(question.trim())}` : '/copilot')
+  }
 
   return (
     <Panel aria-label="VivaBev Copilot" className="flex flex-col gap-3 px-5 py-[18px]">
@@ -114,7 +117,7 @@ export function CopilotBar({ suggestions, placeholder }: { suggestions: string[]
       </form>
       <div className="flex flex-wrap items-center gap-2 text-[13px]">
         {suggestions.map((s) => (
-          <Link key={s} to="/copilot" className="rounded-full border border-input px-3.5 py-[7px] hover:text-brand">{s}</Link>
+          <Link key={s} to={`/copilot?q=${encodeURIComponent(s)}`} className="rounded-full border border-input px-3.5 py-[7px] hover:text-brand">{s}</Link>
         ))}
         <span className="text-muted-foreground">Answers use only data you can access. Copilot drafts; it never approves.</span>
       </div>

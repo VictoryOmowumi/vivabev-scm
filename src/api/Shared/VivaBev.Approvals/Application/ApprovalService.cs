@@ -73,6 +73,27 @@ internal sealed class ApprovalService(
             r.DocumentId == documentId &&
             r.Steps.Any(s => s.ApproverId == userId), ct);
 
+    public async Task<IReadOnlyList<ApprovalTaskDto>> GetInboxAsync(Guid userId, CancellationToken ct = default)
+    {
+        // Same rule as the inbox endpoint: pending requests whose current step is this user's
+        var requests = await db.Requests.AsNoTracking()
+            .Include(r => r.Steps)
+            .Where(r => r.Status == ApprovalStatus.Pending &&
+                        r.Steps.Where(s => s.Decision == StepDecision.Pending)
+                            .OrderBy(s => s.Sequence)
+                            .Select(s => s.ApproverId)
+                            .FirstOrDefault() == userId)
+            .OrderBy(r => r.RequestedAt)
+            .ToListAsync(ct);
+        var requesters = await users.GetUsersAsync(requests.Select(r => r.RequestedBy).Distinct().ToList(), ct);
+
+        return requests.Select(r => new ApprovalTaskDto(
+                r.Id, r.DocumentType, r.DocumentId, r.DocumentNumber, r.Title, r.Amount,
+                requesters.GetValueOrDefault(r.RequestedBy)?.DisplayName ?? "(unknown user)", r.RequestedAt,
+                r.CurrentStep!.Name, r.CurrentStep.Sequence, r.Steps.Count, r.OverBudget))
+            .ToList();
+    }
+
     public async Task<ApprovalStatusDto?> GetLatestAsync(string documentType, Guid documentId,
         CancellationToken ct = default)
     {

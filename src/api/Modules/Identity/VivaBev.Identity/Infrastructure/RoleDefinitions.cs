@@ -14,7 +14,7 @@ internal static class RoleDefinitions
     public const string Administrator = "Administrator";
 
     private static readonly string[] Basic =
-        [Permissions.Catalogue.View, Permissions.Suppliers.View, Permissions.Organisation.View];
+        [Permissions.Catalogue.View, Permissions.Suppliers.View, Permissions.Organisation.View, Permissions.Copilot.Use];
 
     public static readonly IReadOnlyList<(string Name, string Description, string[] Grants)> All =
     [

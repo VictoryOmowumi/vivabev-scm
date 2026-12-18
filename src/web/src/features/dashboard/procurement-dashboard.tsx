@@ -90,7 +90,7 @@ export function ProcurementDashboard({ user }: { user: CurrentUser }) {
 
       <CopilotBar
         placeholder="Ask Copilot about RFQs, quotations or suppliers"
-        suggestions={['Which suppliers haven\'t replied?', 'Compare quotes on my open RFQs', 'Who can supply IT hardware?']}
+        suggestions={['Which RFQs are still collecting quotations?', 'Which purchase orders are late?', 'Who can supply IT hardware?']}
       />
 
       <section className="flex flex-wrap gap-5">

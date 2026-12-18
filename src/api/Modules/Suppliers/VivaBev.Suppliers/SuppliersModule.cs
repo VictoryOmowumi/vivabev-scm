@@ -17,6 +17,7 @@ public static class SuppliersModule
         services.AddModuleDbContext<SuppliersDbContext>(configuration, SuppliersDbContext.SchemaName);
         services.AddScoped<SupplierService>();
         services.AddScoped<ISupplierQueries, SupplierQueries>();
+        services.AddScoped<ISupplierLookup, SupplierLookup>();
         return services;
     }
 

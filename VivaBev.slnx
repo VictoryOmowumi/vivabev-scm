@@ -10,6 +10,9 @@
     <Project Path="src/api/Modules/Catalogue/VivaBev.Catalogue.Contracts/VivaBev.Catalogue.Contracts.csproj" />
     <Project Path="src/api/Modules/Catalogue/VivaBev.Catalogue/VivaBev.Catalogue.csproj" />
   </Folder>
+  <Folder Name="/src/api/Modules/Copilot/">
+    <Project Path="src/api/Modules/Copilot/VivaBev.Copilot/VivaBev.Copilot.csproj" />
+  </Folder>
   <Folder Name="/src/api/Modules/Finance/">
     <Project Path="src/api/Modules/Finance/VivaBev.Finance.Contracts/VivaBev.Finance.Contracts.csproj" />
     <Project Path="src/api/Modules/Finance/VivaBev.Finance/VivaBev.Finance.csproj" />
@@ -44,6 +47,7 @@
     <Project Path="tests/VivaBev.Approvals.Tests/VivaBev.Approvals.Tests.csproj" />
     <Project Path="tests/VivaBev.ArchitectureTests/VivaBev.ArchitectureTests.csproj" />
     <Project Path="tests/VivaBev.Catalogue.Tests/VivaBev.Catalogue.Tests.csproj" />
+    <Project Path="tests/VivaBev.Copilot.Tests/VivaBev.Copilot.Tests.csproj" />
     <Project Path="tests/VivaBev.Finance.Tests/VivaBev.Finance.Tests.csproj" />
     <Project Path="tests/VivaBev.Identity.Tests/VivaBev.Identity.Tests.csproj" />
     <Project Path="tests/VivaBev.Inventory.Tests/VivaBev.Inventory.Tests.csproj" />
