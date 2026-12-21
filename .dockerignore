@@ -1,0 +1,17 @@
+# Keep the build context small and free of local secrets
+**/bin/
+**/obj/
+**/node_modules/
+src/web/dist/
+**/.env
+**/*.user
+.git/
+.github/
+.vs/
+.vscode/
+.idea/
+TestResults/
+tests/
+docs/
+infra/
+src/api/VivaBev.Api.Host/mail/

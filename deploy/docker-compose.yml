@@ -1,0 +1,39 @@
+# What runs on the server: the app, and Caddy in front of it for HTTPS (certificates from Let's Encrypt).
+# deploy.sh writes the two .env files this reads; nothing secret lives in the repo.
+services:
+  app:
+    image: ${IMAGE:?set by deploy.sh}
+    restart: unless-stopped
+    env_file: app.env               # secrets from Parameter Store
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Hosting__BehindProxy: "true"
+      Hosting__MigrateOnStartup: "true"
+      Demo__Seed: "true"
+      Notifications__Email__Mode: Log
+      Notifications__Email__AppBaseUrl: https://${DOMAIN:?set by deploy.sh}
+    volumes:
+      - keys:/keys
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: "3" }
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+
+volumes:
+  keys:
+  caddy_data:
+  caddy_config:

@@ -4,6 +4,7 @@
     <ProjectReference Include="..\..\VivaBev.SharedKernel\VivaBev.SharedKernel.csproj" />
     <ProjectReference Include="..\..\VivaBev.Infrastructure\VivaBev.Infrastructure.csproj" />
     <ProjectReference Include="..\..\Modules\Identity\VivaBev.Identity.Contracts\VivaBev.Identity.Contracts.csproj" />
+    <ProjectReference Include="..\VivaBev.Notifications\VivaBev.Notifications.csproj" />
   </ItemGroup>
 
   <ItemGroup>

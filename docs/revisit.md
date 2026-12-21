@@ -56,3 +56,11 @@ The approval chains (requisitions, RFQ awards, stock requests) are created by th
 **Why it's fine today:** there's one environment, and it's development.
 
 **When to revisit:** before a second environment. Move the default policy into a migration, and add an admin screen for steps and thresholds.
+
+## Notification email assumes one API instance, and nobody can opt out (Notifications)
+
+Emails go out from an outbox (notifications waiting for email) that a background job checks every 20 seconds. With two API instances, both jobs could pick up the same notification and send it twice. People can't choose which notifications they get by email, either.
+
+**Why it's fine today:** one instance, and only four kinds of notification, each worth an email.
+
+**When to revisit:** with a second instance, claim each batch first (`UPDATE … OUTPUT` with `READPAST`), or move sending to a queue. Before more kinds are added, add per-person settings (in the app only, daily digest, or every email).

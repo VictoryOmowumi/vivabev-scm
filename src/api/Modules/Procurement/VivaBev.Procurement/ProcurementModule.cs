@@ -24,6 +24,7 @@ public static class ProcurementModule
         services.AddScoped<IProcurementLookup, ProcurementLookup>();
         services.AddScoped<IApprovalOutcomeHandler, RequisitionApprovalHandler>();
         services.AddScoped<IApprovalOutcomeHandler, SourcingAwardApprovalHandler>();
+        services.AddHostedService<LateOrderReminders>();
         return services;
     }
 
