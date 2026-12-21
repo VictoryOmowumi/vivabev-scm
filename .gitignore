@@ -483,3 +483,6 @@ $RECYCLE.BIN/
 
 # Local secrets
 **/.env
+
+# Notification emails saved locally in development (Notifications:Email:Mode = Folder)
+src/api/VivaBev.Api.Host/mail/

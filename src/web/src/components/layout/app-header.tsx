@@ -5,6 +5,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import type { CurrentUser } from '@/features/auth/auth-api'
 import { can, canSeeBudgets, Permission } from '@/lib/permissions'
 import { cn } from '@/lib/utils'
+import { NotificationBell } from '@/features/notifications/notification-bell'
 import { ThemeToggle } from './theme-toggle'
 import { UserMenu } from './user-menu'
 
@@ -83,6 +84,7 @@ export function AppHeader({ user }: { user: CurrentUser }) {
           <HugeiconsIcon icon={SparklesIcon} size={18} strokeWidth={1.5} />
           Ask Copilot
         </NavLink>
+        <NotificationBell />
         <ThemeToggle />
         <UserMenu user={user} />
       </div>

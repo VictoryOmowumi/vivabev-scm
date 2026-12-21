@@ -51,6 +51,7 @@
     <Project Path="tests/VivaBev.Finance.Tests/VivaBev.Finance.Tests.csproj" />
     <Project Path="tests/VivaBev.Identity.Tests/VivaBev.Identity.Tests.csproj" />
     <Project Path="tests/VivaBev.Inventory.Tests/VivaBev.Inventory.Tests.csproj" />
+    <Project Path="tests/VivaBev.Notifications.Tests/VivaBev.Notifications.Tests.csproj" />
     <Project Path="tests/VivaBev.Procurement.Tests/VivaBev.Procurement.Tests.csproj" />
     <Project Path="tests/VivaBev.Reporting.Tests/VivaBev.Reporting.Tests.csproj" />
     <Project Path="tests/VivaBev.Suppliers.Tests/VivaBev.Suppliers.Tests.csproj" />

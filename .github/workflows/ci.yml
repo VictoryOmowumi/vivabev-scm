@@ -63,6 +63,14 @@ jobs:
             --project src/api/Shared/VivaBev.Approvals --startup-project $api --context ApprovalsDbContext
           dotnet ef migrations has-pending-model-changes --no-build --configuration Release \
             --project src/api/Modules/Finance/VivaBev.Finance --startup-project $api --context FinanceDbContext
+          dotnet ef migrations has-pending-model-changes --no-build --configuration Release \
+            --project src/api/Modules/Inventory/VivaBev.Inventory --startup-project $api --context InventoryDbContext
+          dotnet ef migrations has-pending-model-changes --no-build --configuration Release \
+            --project src/api/Modules/Copilot/VivaBev.Copilot --startup-project $api --context CopilotDbContext
+          dotnet ef migrations has-pending-model-changes --no-build --configuration Release \
+            --project src/api/Shared/VivaBev.Audit --startup-project $api --context AuditDbContext
+          dotnet ef migrations has-pending-model-changes --no-build --configuration Release \
+            --project src/api/Shared/VivaBev.Notifications --startup-project $api --context NotificationsDbContext
 
       - name: Upload test results
         if: always()

@@ -28,6 +28,7 @@ public static class PersistenceRegistration
 
         // One connection per request, shared by every module's DbContext.
         services.TryAddScoped(_ => new SqlConnection(connectionString));
+        ModuleDatabases.Register(services, typeof(TContext));
 
         services.AddDbContext<TContext>((serviceProvider, options) =>
         {

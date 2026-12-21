@@ -1,9 +1,11 @@
+using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using VivaBev.Approvals.Contracts;
 using VivaBev.Approvals.Domain;
 using VivaBev.Approvals.Infrastructure;
 using VivaBev.Identity.Contracts;
 using VivaBev.Infrastructure.Persistence;
+using VivaBev.Notifications;
 using VivaBev.SharedKernel.Abstractions;
 using VivaBev.SharedKernel.Domain;
 using VivaBev.SharedKernel.Errors;
@@ -16,6 +18,7 @@ internal sealed class ApprovalService(
     IEnumerable<IApprovalOutcomeHandler> handlers,
     CrossModuleTransaction transaction,
     ICurrentUser currentUser,
+    INotifier notifier,
     TimeProvider clock) : IApprovals
 {
     // ---------- called by modules ----------
@@ -50,9 +53,12 @@ internal sealed class ApprovalService(
             approvers.Add((escalated ? $"{step.Name} (escalated)" : step.Name, approverId.Value));
         }
 
-        db.Requests.Add(new ApprovalRequest(subject.DocumentType, subject.DocumentId, subject.DocumentNumber,
-            subject.Title, subject.Amount, subject.RequestedBy, Now, approvers, subject.OverBudget));
+        var request = new ApprovalRequest(subject.DocumentType, subject.DocumentId, subject.DocumentNumber,
+            subject.Title, subject.Amount, subject.RequestedBy, Now, approvers, subject.OverBudget);
+        db.Requests.Add(request);
         await db.SaveChangesAsync(ct);
+
+        await NotifyNextApproverAsync(request, requester.DisplayName, ct);
     }
 
     public async Task WithdrawAsync(string documentType, Guid documentId, CancellationToken ct = default)
@@ -128,7 +134,17 @@ internal sealed class ApprovalService(
             await db.SaveChangesAsync(ct);
 
             if (request.Status == ApprovalStatus.Approved)
+            {
                 await HandlerFor(request.DocumentType).ApplyApprovedAsync(request.DocumentId, ct);
+                await notifier.NotifyAsync(new NotificationRequest(request.RequestedBy, NotificationKinds.Approved,
+                    $"{request.DocumentNumber} was approved", request.Title,
+                    DocumentLink(request.DocumentType, request.DocumentId)), ct);
+            }
+            else
+            {
+                var requester = await users.GetUserAsync(request.RequestedBy, ct);
+                await NotifyNextApproverAsync(request, requester?.DisplayName ?? "someone", ct);
+            }
         }, ct);
 
     public Task RejectAsync(Guid requestId, string? comment, CancellationToken ct) =>
@@ -139,9 +155,37 @@ internal sealed class ApprovalService(
             await db.SaveChangesAsync(ct);
 
             await HandlerFor(request.DocumentType).ApplyRejectedAsync(request.DocumentId, comment!.Trim(), ct);
+
+            var approver = await users.GetUserAsync(me, ct);
+            await notifier.NotifyAsync(new NotificationRequest(request.RequestedBy, NotificationKinds.Rejected,
+                $"{request.DocumentNumber} was rejected",
+                $"{approver?.DisplayName ?? "The approver"}: {comment!.Trim()}",
+                DocumentLink(request.DocumentType, request.DocumentId)), ct);
         }, ct);
 
     // ---------- helpers ----------
+
+    /// <summary>Tells whoever's turn it is now. Inside the caller's transaction, so it's only kept if the step is.</summary>
+    private async Task NotifyNextApproverAsync(ApprovalRequest request, string requesterName, CancellationToken ct)
+    {
+        if (request.CurrentStep is not { } step)
+            return;
+
+        var amount = request.Amount.ToString("#,0", CultureInfo.InvariantCulture);
+        await notifier.NotifyAsync(new NotificationRequest(step.ApproverId, NotificationKinds.ApprovalNeeded,
+            $"{request.DocumentNumber} needs your approval",
+            $"{request.Title} · ₦{amount} · from {requesterName}",
+            $"/approvals?item={request.Id}"), ct);
+    }
+
+    /// <summary>Where each kind of document lives in the app.</summary>
+    private static string DocumentLink(string documentType, Guid documentId) => documentType switch
+    {
+        "Requisition" => $"/requisitions/{documentId}",
+        "StockRequest" => $"/stock-requests/{documentId}",
+        "SourcingAward" => $"/sourcing/{documentId}",
+        _ => "/approvals?tab=decided",
+    };
 
     private DateTime Now => clock.GetUtcNow().UtcDateTime;
 

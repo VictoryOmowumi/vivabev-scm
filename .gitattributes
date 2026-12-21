@@ -1,0 +1,5 @@
+# Scripts and configs that run on Linux servers keep Unix line endings, whatever the checkout machine
+*.sh text eol=lf
+deploy/Caddyfile text eol=lf
+deploy/*.yml text eol=lf
+Dockerfile text eol=lf
