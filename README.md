@@ -8,6 +8,8 @@ something" to "the supplier has been paid", with approvals, budgets, stock and a
 A portfolio project, built as a modular monolith on ASP.NET Core 10, EF Core and SQL Server, with a React 19
 front end. The company, people and data are invented.
 
+**Live demo: [vivabev-scm.duckdns.org](https://vivabev-scm.duckdns.org)**. Sign in as any [demo user](#demo-users); the password for all of them is `Demo@2026!`.
+
 ![Dashboard](docs/screenshots/dashboard.png)
 
 | Approvals | Copilot |

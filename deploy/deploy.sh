@@ -12,7 +12,10 @@ REGION=$(curl -fsS -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/
 # Names use __ for nesting, e.g. /vivabev/app/ConnectionStrings__VivaBev
 aws ssm get-parameters-by-path --region "$REGION" --path /vivabev/app/ --with-decryption \
   --query "Parameters[*].[Name,Value]" --output text |
-  while IFS=$'\t' read -r name value; do printf '%s=%s\n' "${name#/vivabev/app/}" "$value"; done > app.env.new
+  while IFS=$'\t' read -r name value; do
+    # Compose reads $ in this file as the start of a variable: double it so a secret arrives unchanged
+    printf '%s=%s\n' "${name#/vivabev/app/}" "${value//\$/\$\$}"
+  done > app.env.new
 if [ ! -s app.env.new ]; then echo "No parameters under /vivabev/app/ in $REGION" >&2; exit 1; fi
 install -m 600 app.env.new app.env && rm app.env.new
 

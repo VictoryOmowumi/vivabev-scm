@@ -52,9 +52,9 @@ RDS → **Create database**:
 | Templates | **Free tier** (or Sandbox, if that's what's offered) |
 | DB instance identifier | `vivabev-db` |
 | Master username | `vivabev_admin` |
-| Credentials | Self managed. Choose a strong password **without** `;` `'` `"` or `=`, which would break the connection string |
+| Credentials | **Self managed** (not Secrets Manager). Use letters, numbers and `-` `_` `!` `@` `%` only: `;` `'` `"` `=` `#` `$` or spaces can break the connection string |
 | Instance class | **db.t3.micro** |
-| Storage | 20 GiB, General Purpose SSD; **untick** storage autoscaling |
+| Storage | 20 GiB, General Purpose SSD; **untick** storage autoscaling (it's on by default) |
 | Compute resource | Don't connect to an EC2 compute resource |
 | Public access | **No** |
 | VPC security group | Choose existing: **`vivabev-db`** only (remove `default`) |
@@ -142,7 +142,26 @@ later, edit the parameter and run the deploy again.
 2. IAM → Roles → **Create role** → *Web identity* → that provider, audience `sts.amazonaws.com`,
    GitHub organization **`VictoryOmowumi`**, repository **`vivabev-scm`**, branch **`main`**. Don't attach any
    policies yet; name it **`vivabev-github-deploy`** and create it.
-3. Open the role → Add permissions → Create inline policy → JSON (replace `ACCOUNT_ID` and `INSTANCE_ID`):
+3. **Fix the trust policy for GitHub's new name format.** Repositories created since 15 July 2026 identify
+   themselves to AWS as `repo:<owner>@<owner ID>/<repo>@<repo ID>:…`, not `repo:<owner>/<repo>:…`, and the
+   console wizard only writes the old form, so the deploy fails with *Not authorized to perform
+   sts:AssumeRoleWithWebIdentity*. Open the role → Trust relationships → Edit trust policy, and make the
+   condition accept both forms (69681146 is the owner's GitHub user ID, the number in your
+   `…@users.noreply.github.com` commit email):
+
+```json
+      "Condition": {
+        "StringEquals": { "token.actions.githubusercontent.com:aud": "sts.amazonaws.com" },
+        "StringLike": {
+          "token.actions.githubusercontent.com:sub": [
+            "repo:VictoryOmowumi@69681146/vivabev-scm@*:ref:refs/heads/main",
+            "repo:VictoryOmowumi/vivabev-scm:ref:refs/heads/main"
+          ]
+        }
+      }
+```
+
+4. Open the role → Add permissions → Create inline policy → JSON (replace `ACCOUNT_ID` and `INSTANCE_ID`):
 
 ```json
 {
@@ -174,7 +193,7 @@ later, edit the parameter and run the deploy again.
 
 Name it `deploy-vivabev`, then copy the role's **ARN**.
 
-4. On GitHub: repo → Settings → Secrets and variables → Actions → **Variables** tab → add:
+5. On GitHub: repo → Settings → Secrets and variables → Actions → **Variables** tab → add:
 
 | Variable | Value |
 | --- | --- |
@@ -183,7 +202,7 @@ Name it `deploy-vivabev`, then copy the role's **ARN**.
 | `ECR_REPOSITORY` | `vivabev-scm` |
 | `EC2_INSTANCE_ID` | `i-…` |
 
-5. Add the workflow. It lives in `deploy/github/` because workflow files are best added by you:
+6. Add the workflow. It lives in `deploy/github/` because workflow files are best added by you:
 
        Copy-Item deploy\github\deploy.yml .github\workflows\deploy.yml
 
@@ -209,7 +228,8 @@ Connect to the server (EC2 → instance → Connect → **Session Manager**), th
 | You see | Usually means |
 | --- | --- |
 | App logs: *A network-related error… SQL Server* | `vivabev-db` doesn't allow 1433 from `vivabev-web`, or the endpoint is wrong |
-| App logs: *Login failed for user* | the password in `ConnectionStrings__VivaBev` is wrong |
+| App logs: *Login failed for user* | the password in `ConnectionStrings__VivaBev` doesn't match the database's. A password change in RDS takes effect only once its status is back to Available. To test a login from the server: `sudo docker run --rm mcr.microsoft.com/mssql-tools /opt/mssql-tools/bin/sqlcmd -S <endpoint>,1433 -U vivabev_admin -P '<password>' -Q "SELECT SUSER_NAME()"` |
+| Deploy job: *Not authorized to perform sts:AssumeRoleWithWebIdentity* | the deploy role's trust policy doesn't match GitHub's name for the run (step 8.3). CloudTrail → Event history → the failed `AssumeRoleWithWebIdentity` event shows the exact name as `userName` |
 | Caddy logs: certificate errors | the domain doesn't point at the Elastic IP yet. Fix DuckDNS; Caddy retries by itself |
 | Deploy job: *No parameters under /vivabev/app/* | the parameters are in another region, or misnamed |
 | Deploy job: *AccessDenied* | a role is missing a permission from steps 4 or 8 |
